@@ -7,6 +7,8 @@ import type { UserProfile, UserRepository } from "../ports/user-repository.ts";
 import { ListMusicComments } from "./list-music-comments.ts";
 
 class MockCommentRepository implements CommentRepository {
+  viewerIdAsked: number | null = null;
+
   constructor(private readonly data: CommentWithAuthor[]) {}
 
   async nextId(): Promise<number> {
@@ -23,7 +25,8 @@ class MockCommentRepository implements CommentRepository {
     return null;
   }
 
-  async listActiveByMusicId(musicId: number): Promise<CommentWithAuthor[]> {
+  async listActiveByMusicId(musicId: number, viewerId: number): Promise<CommentWithAuthor[]> {
+    this.viewerIdAsked = viewerId;
     return this.data.filter((c) => c.musicId === musicId && !c.deletedAt);
   }
 
@@ -66,6 +69,8 @@ function setup() {
       timestamp: 45,
       createdAt: new Date("2026-10-15T10:00:00Z"),
       deletedAt: null,
+      likeCount: 0,
+      isLikedByViewer: false,
     },
     {
       id: 102,
@@ -77,6 +82,8 @@ function setup() {
       timestamp: null,
       createdAt: new Date("2026-10-15T11:00:00Z"),
       deletedAt: null,
+      likeCount: 3,
+      isLikedByViewer: true,
     },
     {
       id: 103,
@@ -88,6 +95,8 @@ function setup() {
       timestamp: null,
       createdAt: new Date("2026-10-15T12:00:00Z"),
       deletedAt: new Date("2026-10-16T12:00:00Z"),
+      likeCount: 0,
+      isLikedByViewer: false,
     },
   ];
 
@@ -95,7 +104,7 @@ function setup() {
   const userRepo = new MockUserRepository(users);
   const useCase = new ListMusicComments(repo, userRepo);
 
-  return { useCase };
+  return { repo, useCase };
 }
 
 describe("ListMusicComments Use Case", () => {
@@ -119,6 +128,16 @@ describe("ListMusicComments Use Case", () => {
       timestamp: null,
       isMine: false,
     });
+  });
+
+  it("mostra o número de curtidas e se quem vê curtiu (HU-37)", async () => {
+    const { repo, useCase } = setup();
+
+    const result = await useCase.execute({ viewerId: 1, musicId: 5 });
+
+    expect(repo.viewerIdAsked).toBe(1);
+    expect(result[0]).toMatchObject({ id: 101, likeCount: 0, isLikedByMe: false });
+    expect(result[1]).toMatchObject({ id: 102, likeCount: 3, isLikedByMe: true });
   });
 
   it("retorna lista vazia para usuário menor de idade (sem visualização de comentários)", async () => {

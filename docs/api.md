@@ -164,7 +164,7 @@ curl -b cookies.txt -X POST http://localhost:3333/api/plans/me/invitations \
 
 | Rota | O que faz |
 | --- | --- |
-| `GET /api/musics/:musicId/comments` | Os comentários ativos da música, do mais recente para o mais antigo, com o nome do autor, o momento (`timestamp`, em segundos, ou `null`) e `isMine`. Menor de idade recebe a lista vazia. |
+| `GET /api/musics/:musicId/comments` | Os comentários ativos da música, do mais recente para o mais antigo, com o nome do autor, o momento (`timestamp`, em segundos, ou `null`), `isMine`, o número de curtidas (`likeCount`) e se quem pede curtiu (`isLikedByMe`). Menor de idade recebe a lista vazia. |
 | `POST /api/musics/:musicId/comments` | Comenta a música com `{ comment, timestamp }`. O texto tem de 1 a 280 caracteres, e o momento é opcional e não passa da duração. Menor de idade recebe 403. |
 | `DELETE /api/comments/:commentId` | Apaga o próprio comentário (soft delete). Comentário de outra pessoa dá 403. |
 | `POST /api/comments/:commentId/reports` | Denuncia o comentário com `{ reason }`, de 1 a 280 caracteres. Denunciar o próprio ou denunciar de novo dá 409. Menor de idade recebe 403. |

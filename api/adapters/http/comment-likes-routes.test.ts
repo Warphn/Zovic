@@ -38,6 +38,17 @@ function call(method: string, path: string, cookie: string | null) {
   });
 }
 
+interface ListedComment {
+  id: number;
+  likeCount: number;
+  isLikedByMe: boolean;
+}
+
+async function json<T>(res: Response): Promise<T> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  return (await res.json()) as T;
+}
+
 async function createAccount(label: string): Promise<Account> {
   const email = `${label}-${crypto.randomUUID().slice(0, 8)}${EMAIL_DOMAIN}`;
   const res = await fetch(`${baseUrl}/api/auth/sign-up/email`, {
@@ -117,6 +128,20 @@ describe("Curtidas de comentários (HU-37)", () => {
 
     expect((await unlike(liker, commentId)).status).toBe(204);
     expect(await countLikes(commentId)).toBe(0);
+  });
+
+  it("a listagem mostra o número de curtidas e se quem vê curtiu", async () => {
+    const liker = await createAccount("listagem");
+    const commentId = await insertComment(author.id);
+    await like(liker, commentId);
+
+    const asLiker = await call("GET", `/musics/${musicId}/comments`, liker.cookie);
+    const asAuthor = await call("GET", `/musics/${musicId}/comments`, author.cookie);
+
+    const likedByLiker = (await json<ListedComment[]>(asLiker)).find((comment) => comment.id === commentId);
+    const likedByAuthor = (await json<ListedComment[]>(asAuthor)).find((comment) => comment.id === commentId);
+    expect(likedByLiker).toMatchObject({ likeCount: 1, isLikedByMe: true });
+    expect(likedByAuthor).toMatchObject({ likeCount: 1, isLikedByMe: false });
   });
 
   it("critério 2: o autor não curte o próprio comentário", async () => {

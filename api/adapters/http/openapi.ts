@@ -2648,7 +2648,18 @@ export const openApiDocument = {
       },
       CommentItem: {
         type: "object",
-        required: ["id", "musicId", "userId", "authorName", "comment", "timestamp", "createdAt", "isMine"],
+        required: [
+          "id",
+          "musicId",
+          "userId",
+          "authorName",
+          "comment",
+          "timestamp",
+          "createdAt",
+          "isMine",
+          "likeCount",
+          "isLikedByMe",
+        ],
         properties: {
           id: { type: "integer", example: 101 },
           musicId: { type: "integer", example: 1 },
@@ -2658,6 +2669,8 @@ export const openApiDocument = {
           timestamp: { type: ["integer", "null"], example: 45 },
           createdAt: { type: "string", format: "date-time" },
           isMine: { type: "boolean", example: false },
+          likeCount: { type: "integer", example: 3, description: "Quantas pessoas curtiram o comentário (HU-37)" },
+          isLikedByMe: { type: "boolean", example: true, description: "Se quem pediu a lista curtiu o comentário" },
         },
       },
       PlaylistMusicList: {
