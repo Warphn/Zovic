@@ -1,0 +1,18 @@
+meta {
+  name: Curtir o próprio comentário
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/comments/{{commentId}}/like
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 409: o autor não curte o próprio comentário", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().error).to.equal("BUSINESS_RULE_ERROR");
+  });
+}

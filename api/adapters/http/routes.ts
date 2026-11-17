@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { AdminController, CatalogController } from "./admin-controller.ts";
 import type { CommentController } from "./comment-controller.ts";
+import type { CommentLikesController } from "./comment-likes-controller.ts";
 import type { HistoryController } from "./history-controller.ts";
 import type { RecommendationController } from "./recommendation-controller.ts";
 import type { LikedMusicsController } from "./liked-musics-controller.ts";
@@ -13,6 +14,7 @@ import { validateInvitationToken } from "./middlewares/validate-invitation-token
 import { requirePlatformAdmin } from "./middlewares/require-platform-admin.ts";
 import { receiveArtistImage, receiveAudio, receiveCover } from "./middlewares/file-upload.ts";
 import { validateBody, validateMultipartData, validateParams, validateQuery } from "./middlewares/validate-request.ts";
+import { commentLikeParamsSchema } from "./schemas/comment-likes-schemas.ts";
 import { likedMusicParamsSchema } from "./schemas/liked-musics-schemas.ts";
 import { addCollaboratorSchema, playlistCollaboratorParamsSchema } from "./schemas/playlist-collaborators-schemas.ts";
 import { markListenedSchema, musicIdParamsSchema } from "./schemas/listened-schemas.ts";
@@ -50,10 +52,23 @@ export interface Controllers {
   recommendations: RecommendationController;
   likedMusics: LikedMusicsController;
   dislikedMusics: DislikedMusicsController;
+  commentLikes: CommentLikesController;
 }
 
 export function makeRouter(
-  { playlists, search, catalog, admin, comments, subscriptions, history, recommendations, likedMusics, dislikedMusics }: Controllers,
+  {
+    playlists,
+    search,
+    catalog,
+    admin,
+    comments,
+    subscriptions,
+    history,
+    recommendations,
+    likedMusics,
+    dislikedMusics,
+    commentLikes,
+  }: Controllers,
   authenticate: RequestHandler,
   requireSubscription: RequestHandler,
 ): Router {
@@ -165,6 +180,11 @@ export function makeRouter(
   router.post("/musics/:musicId/comments", authenticate, validateBody(createCommentSchema), comments.create);
   router.delete("/comments/:commentId", authenticate, comments.delete);
   router.post("/comments/:commentId/reports", authenticate, validateBody(reportCommentSchema), comments.report);
+
+  // Curtidas de comentários (HU-37)
+  const commentLikeId = validateParams(commentLikeParamsSchema);
+  router.put("/comments/:commentId/like", authenticate, commentLikeId, commentLikes.like);
+  router.delete("/comments/:commentId/like", authenticate, commentLikeId, commentLikes.unlike);
 
   // Painel dos admins da plataforma: tudo em /api/admin passa pelos dois middlewares.
   const adminRouter = Router();

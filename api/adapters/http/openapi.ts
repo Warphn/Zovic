@@ -844,6 +844,73 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/comments/{commentId}/like": {
+      put: {
+        tags: ["Comentários"],
+        summary: "Curte um comentário (HU-37)",
+        description:
+          "Cada pessoa curte um comentário uma vez: curtir de novo responde 204 e não muda nada. O autor não curte o próprio comentário, e menores de idade não interagem com comentários.",
+        operationId: "likeComment",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "commentId",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            description: "ID do comentário",
+          },
+        ],
+        responses: {
+          "204": { description: "Comentário curtido" },
+          "400": { description: "ID do comentário inválido" },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": {
+            description: "Menor de idade",
+            content: {
+              "application/json": {
+                schema: errorResponse("FORBIDDEN", "Underage users cannot interact with comments"),
+              },
+            },
+          },
+          "404": {
+            description: "Comentário inexistente ou removido",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Comment not found") } },
+          },
+          "409": {
+            description: "O comentário é de quem pede",
+            content: {
+              "application/json": { schema: errorResponse("BUSINESS_RULE_ERROR", "You cannot like your own comment") },
+            },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+      delete: {
+        tags: ["Comentários"],
+        summary: "Descurte um comentário (HU-37)",
+        description: "Desfaz a curtida. Responde 204 mesmo se a pessoa não tinha curtido.",
+        operationId: "unlikeComment",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "commentId",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            description: "ID do comentário",
+          },
+        ],
+        responses: {
+          "204": { description: "Curtida desfeita" },
+          "400": { description: "ID do comentário inválido" },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { description: "Menor de idade" },
+          "404": { description: "Comentário inexistente ou removido" },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/playlists/{id}/musics": {
       parameters: [{ $ref: "#/components/parameters/PlaylistId" }],
       get: {

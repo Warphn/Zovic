@@ -1,0 +1,29 @@
+meta {
+  name: Comentar a música
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/musics/{{musicA}}/comments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "comment": "Esse baixo entrando é a melhor parte",
+    "timestamp": 12
+  }
+}
+
+script:post-response {
+  bru.setVar("commentId", res.getBody().id);
+}
+
+tests {
+  test("responde 201 com o id do comentário", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().id).to.be.a("number");
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Curtir de novo
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/api/comments/{{commentId}}/like
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204 e não duplica a curtida", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

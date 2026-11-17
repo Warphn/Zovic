@@ -160,6 +160,17 @@ curl -b cookies.txt -X POST http://localhost:3333/api/plans/me/invitations \
 - `%` e `_` contam como texto, não como curinga.
 - Ainda não há índice. O plano para quando o catálogo crescer está no comentário da migration `V261103_151718__Ativa_unaccent_para_busca.sql`.
 
+### Comentários
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /api/musics/:musicId/comments` | Os comentários ativos da música, do mais recente para o mais antigo, com o nome do autor, o momento (`timestamp`, em segundos, ou `null`) e `isMine`. Menor de idade recebe a lista vazia. |
+| `POST /api/musics/:musicId/comments` | Comenta a música com `{ comment, timestamp }`. O texto tem de 1 a 280 caracteres, e o momento é opcional e não passa da duração. Menor de idade recebe 403. |
+| `DELETE /api/comments/:commentId` | Apaga o próprio comentário (soft delete). Comentário de outra pessoa dá 403. |
+| `POST /api/comments/:commentId/reports` | Denuncia o comentário com `{ reason }`, de 1 a 280 caracteres. Denunciar o próprio ou denunciar de novo dá 409. Menor de idade recebe 403. |
+| `PUT /api/comments/:commentId/like` | Curte o comentário (HU-37). Curtir de novo responde 204 e não muda nada. Curtir o próprio dá 409, menor de idade recebe 403, e comentário inexistente ou removido dá 404. |
+| `DELETE /api/comments/:commentId/like` | Desfaz a curtida. Responde 204 mesmo se a pessoa não tinha curtido. |
+
 ### Catálogo
 
 | Rota | O que faz |
