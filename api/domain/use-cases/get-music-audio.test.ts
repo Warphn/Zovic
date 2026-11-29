@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { Music } from "../entities/music.ts";
 import { NotFoundError } from "../errors/domain-error.ts";
-import type { MusicRepository } from "../ports/music-repository.ts";
+import { InMemoryMusicRepository } from "../testing/in-memory-music-repository.ts";
 import { GetMusicAudio } from "./get-music-audio.ts";
 
 const NOW = new Date("2026-11-06T15:00:00Z");
@@ -10,33 +10,12 @@ const MINOR = "2010-01-01";
 const TURNS_18_TODAY = "2008-11-06";
 const AUDIO_FILE = "faixa.mp3";
 
-/** Só as músicas ativas: uma removida não está no mapa, como o repositório real não a devolve. */
-class InMemoryMusics implements MusicRepository {
-  readonly items = new Map<number, Music>();
-
-  async nextId(): Promise<number> {
-    return this.items.size + 1;
-  }
-
-  async save(music: Music): Promise<void> {
-    this.items.set(music.id, music);
-  }
-
-  async findById(id: number): Promise<Music | null> {
-    return this.items.get(id) ?? null;
-  }
-
-  async findByIds(ids: number[]): Promise<Music[]> {
-    return ids.flatMap((id) => this.items.get(id) ?? []);
-  }
-}
-
 function makeMusic(id: number, isExplicit = false): Music {
   return Music.create({ id, name: `Música ${id}`, duration: 180, artistIds: [1], audioFile: AUDIO_FILE, isExplicit });
 }
 
 function makeUseCase(...musics: Music[]): GetMusicAudio {
-  const repository = new InMemoryMusics();
+  const repository = new InMemoryMusicRepository();
   for (const music of musics) repository.items.set(music.id, music);
   return new GetMusicAudio(repository);
 }
