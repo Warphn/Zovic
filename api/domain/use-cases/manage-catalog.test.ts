@@ -366,6 +366,23 @@ describe("ManageCatalog: remoção do artista em cascata", () => {
     expect(isRemoved(feat.id)).toBe(false);
   });
 
+  it("a prévia conta o que sai, sem remover nada", async () => {
+    await catalog.createMusic({ name: "Construção", duration: 258, artistIds: [1], albumId: 1 }, MP3);
+    await catalog.createMusic({ name: "Apesar de Você", duration: 230, artistIds: [1] }, MP3);
+    const feat = await catalog.createMusic({ name: "Águas de Março", duration: 212, artistIds: [1, 3] }, MP3);
+
+    expect(await catalog.previewArtistRemoval(1)).toEqual({ albums: 1, musics: 2 });
+    expect(albums.items.get(1)?.deletedAt).toBeNull();
+    expect(isRemoved(feat.id)).toBe(false);
+  });
+
+  it("a prévia de um artista inexistente ou removido dá 404", async () => {
+    await catalog.deleteArtist(2);
+
+    expect(await rejection(catalog.previewArtistRemoval(2))).toBeInstanceOf(NotFoundError);
+    expect(await rejection(catalog.previewArtistRemoval(99))).toBeInstanceOf(NotFoundError);
+  });
+
   it("conta como exclusiva a música cujo outro artista já foi removido", async () => {
     const feat = await catalog.createMusic({ name: "Atrás da Porta", duration: 200, artistIds: [1, 2] }, MP3);
     await catalog.deleteArtist(2);

@@ -188,6 +188,7 @@ export function makeRouter(
   adminRouter.post("/artists", validateBody(artistSchema), admin.createArtist);
   adminRouter.patch("/artists/:id", validateBody(artistSchema), admin.renameArtist);
   adminRouter.delete("/artists/:id", admin.removeArtist);
+  adminRouter.get("/artists/:id/removal", admin.previewArtistRemoval);
   // Foto do artista (HU-36), multipart com a imagem na parte "image"
   adminRouter.put("/artists/:id/image", receiveArtistImage, admin.changeArtistImage);
   adminRouter.delete("/artists/:id/image", admin.removeArtistImage);

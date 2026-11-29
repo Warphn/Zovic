@@ -83,6 +83,11 @@ export interface GenreOutput {
   deletedAt: string | null;
 }
 
+export interface ArtistRemovalPreview {
+  albums: number;
+  musics: number;
+}
+
 export interface ArtistOutput {
   id: number;
   name: string;
@@ -291,6 +296,13 @@ export class ManageCatalog {
     }
     artist.delete();
     await this.artists.save(artist);
+  }
+
+  /** Quantos álbuns e músicas saem junto se o artista for removido, para avisar o admin antes (HU-29). */
+  async previewArtistRemoval(id: number): Promise<ArtistRemovalPreview> {
+    await this.findArtist(id);
+    const removal = await this.removalOfArtist(id);
+    return { albums: removal.albums.length, musics: removal.musics.length };
   }
 
   /**
