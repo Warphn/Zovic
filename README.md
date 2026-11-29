@@ -131,6 +131,7 @@ Depois do seed LOCAL, toda conta de teste entra com o email `nome.sobrenome@zovi
 | `felipe.costa@zovic.test` | Gestor da Família Costa |
 | `gabriela.costa@zovic.test` | Membro da Família Costa |
 | `heitor.costa@zovic.test` e `isabela.costa@zovic.test` | Menores de idade, membros da Família Costa (plano cheio) |
+| `ursula.pires@zovic.test` | Sem assinatura, como uma conta recém-cadastrada: entra, mas não acessa o catálogo e é levada aos planos |
 
 Um admin vê **Painel de admin** no menu da conta, que abre `/admin` com quatro abas:
 

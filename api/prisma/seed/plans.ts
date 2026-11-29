@@ -4,10 +4,10 @@
  * Regras do modelo, conferidas antes de gravar:
  *   - todo plano tem ao menos um usuário e um admin;
  *   - nenhum plano passa do limite de usuários do seu tipo;
- *   - todo usuário está em ao menos um plano;
+ *   - todo usuário está em ao menos um plano, menos os marcados como sem plano (USERS_WITHOUT_PLAN);
  *   - todo tipo de plano tem ao menos um plano.
  */
-import { USERS } from "./users.ts";
+import { USERS, USERS_WITHOUT_PLAN } from "./users.ts";
 import { byName, day, idOf, type Seeder } from "./support.ts";
 
 const PLANS = [
@@ -32,9 +32,11 @@ export const seedPlans: Seeder["run"] = async (tx) => {
   const typeIds = byName(types);
   const userIds = byName(await tx.user.findMany({ select: { id: true, name: true } }));
 
-  const inSomePlan = new Set(PLANS.flatMap((plan) => [...plan.admins, ...plan.members]));
-  const withoutPlan = USERS.filter((user) => !inSomePlan.has(user.name)).map((user) => user.name);
+  const inSomePlan = new Set<string>(PLANS.flatMap((plan) => [...plan.admins, ...plan.members]));
+  const withoutPlan = USERS.filter((user) => !inSomePlan.has(user.name) && !USERS_WITHOUT_PLAN.includes(user.name)).map((user) => user.name);
   if (withoutPlan.length) throw new Error(`Seed: usuários sem plano: ${withoutPlan.join(", ")}`);
+  const markedButInPlan = USERS_WITHOUT_PLAN.filter((name) => inSomePlan.has(name));
+  if (markedButInPlan.length) throw new Error(`Seed: marcados como sem plano, mas num plano: ${markedButInPlan.join(", ")}`);
   const unusedTypes = types.filter((type) => !PLANS.some((plan) => plan.type === type.name)).map((type) => type.name);
   if (unusedTypes.length) throw new Error(`Seed: tipos de plano sem nenhum plano: ${unusedTypes.join(", ")}`);
 
