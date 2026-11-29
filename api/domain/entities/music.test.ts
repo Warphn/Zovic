@@ -73,6 +73,15 @@ describe("Music depois de criada", () => {
     expect(music.isExplicit).toBe(false);
   });
 
+  it("liga e desliga a letra", () => {
+    const music = Music.create(valid);
+    music.changeLyrics(4);
+    expect(music.lyricsId).toBe(4);
+    music.changeLyrics(null);
+    expect(music.lyricsId).toBeNull();
+    expect(() => music.changeLyrics(0)).toThrow(ValidationError);
+  });
+
   it("restore aceita uma música antiga, sem áudio", () => {
     const music = Music.restore({ ...Music.create(valid).toData(), audioFile: null });
     expect(music.audioFile).toBeNull();
@@ -108,5 +117,6 @@ describe("Music depois de criada", () => {
     expect(() => music.changeDuration(10)).toThrow(BusinessRuleError);
     expect(() => music.changeAlbum(2)).toThrow(BusinessRuleError);
     expect(() => music.setExplicit(true)).toThrow(BusinessRuleError);
+    expect(() => music.changeLyrics(1)).toThrow(BusinessRuleError);
   });
 });

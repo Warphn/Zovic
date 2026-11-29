@@ -172,6 +172,12 @@ export class Music {
     this.input.isExplicit = isExplicit;
   }
 
+  /** Aponta a música para a letra cadastrada (HU-31); null deixa a música sem letra. */
+  changeLyrics(lyricsId: number | null): void {
+    this.ensureNotDeleted();
+    this.input.lyricsId = Music.validateLyricsId(lyricsId);
+  }
+
   delete(now: Date = new Date()): void {
     this.ensureNotDeleted();
     this.input.deletedAt = now;

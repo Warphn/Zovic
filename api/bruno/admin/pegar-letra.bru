@@ -1,0 +1,18 @@
+meta {
+  name: Pegar a letra da música
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/musics/{{musicId}}/lyrics
+  body: none
+  auth: none
+}
+
+tests {
+  test("entrega o texto da letra", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().text).to.equal("Primeira linha da letra\nSegunda linha da letra");
+  });
+}

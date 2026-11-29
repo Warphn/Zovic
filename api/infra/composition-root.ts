@@ -4,6 +4,7 @@ import { PostgresAlbumRepository } from "../adapters/db/postgres-album-repositor
 import { PostgresArtistRepository } from "../adapters/db/postgres-artist-repository.ts";
 import { PostgresCommentRepository } from "../adapters/db/postgres-comment-repository.ts";
 import { PostgresGenreRepository } from "../adapters/db/postgres-genre-repository.ts";
+import { PostgresLyricsRepository } from "../adapters/db/postgres-lyrics-repository.ts";
 import { PostgresMusicRepository } from "../adapters/db/postgres-music-repository.ts";
 import { PostgresMusicDislikes } from "../adapters/db/postgres-music-dislikes.ts";
 import { PostgresPlayHistory } from "../adapters/db/postgres-play-history.ts";
@@ -44,6 +45,7 @@ import { CreatePlaylist } from "../domain/use-cases/create-playlist.ts";
 import { DeleteComment } from "../domain/use-cases/delete-comment.ts";
 import { DeletePlaylist } from "../domain/use-cases/delete-playlist.ts";
 import { GetMusicAudio } from "../domain/use-cases/get-music-audio.ts";
+import { GetMusicLyrics, RemoveMusicLyrics, SetMusicLyrics } from "../domain/use-cases/music-lyrics.ts";
 import { GetPlaylist } from "../domain/use-cases/get-playlist.ts";
 import { ListMusicComments } from "../domain/use-cases/list-music-comments.ts";
 import { DislikeMusic, ListMyDislikedMusics, RemoveDislike } from "../domain/use-cases/disliked-musics.ts";
@@ -106,6 +108,7 @@ export function composeApp(
   const searchController = makeSearchController(new SearchCatalog(new PostgresSearchQuery(db)));
 
   const musicRepository = new PostgresMusicRepository(db);
+  const lyricsRepository = new PostgresLyricsRepository(db);
   const catalogQueries = new PostgresCatalogQueries(db);
   const catalogController = makeCatalogController(
     catalogQueries,
@@ -113,6 +116,7 @@ export function composeApp(
     storages.covers,
     storages.audio,
     new GetMusicAudio(musicRepository),
+    new GetMusicLyrics(musicRepository, lyricsRepository),
   );
 
   const manageCatalog = new ManageCatalog(
@@ -136,6 +140,8 @@ export function composeApp(
     manageUsers,
     manageCatalog,
     new RemoveCommentAsAdmin(commentRepository),
+    new SetMusicLyrics(musicRepository, lyricsRepository),
+    new RemoveMusicLyrics(musicRepository, lyricsRepository),
   );
 
   const getMySubscription = new GetMySubscription(subscriptionRepository);

@@ -1,0 +1,18 @@
+meta {
+  name: Pegar a letra da música sem letra
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/api/musics/{{musicId}}/lyrics
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 404, e a tela mostra a letra indisponível", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().message).to.equal("Lyrics not found");
+  });
+}

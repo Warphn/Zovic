@@ -4,6 +4,8 @@ import { Music } from "../../domain/entities/music.ts";
 import type { CatalogQueries, PlayLog } from "../../domain/ports/admin-queries.ts";
 import type { MusicRepository } from "../../domain/ports/music-repository.ts";
 import { GetMusicAudio } from "../../domain/use-cases/get-music-audio.ts";
+import { GetMusicLyrics } from "../../domain/use-cases/music-lyrics.ts";
+import { InMemoryLyricsRepository } from "../../domain/testing/in-memory-lyrics-repository.ts";
 import { LocalFileStorage } from "../storage/local-file-storage.ts";
 import { makeCatalogController } from "./admin-controller.ts";
 
@@ -26,7 +28,14 @@ const queries = { findAlbumCoverFile: async () => "capa.png" } as unknown as Cat
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
 const plays = {} as unknown as PlayLog;
 
-const controller = makeCatalogController(queries, plays, storage, storage, new GetMusicAudio(musics));
+const controller = makeCatalogController(
+  queries,
+  plays,
+  storage,
+  storage,
+  new GetMusicAudio(musics),
+  new GetMusicLyrics(musics, new InMemoryLyricsRepository()),
+);
 
 /** Resposta cujo envio de arquivo falha com `failure`, com ou sem os cabeçalhos já enviados. */
 function failingResponse(failure: Error, headersSent: boolean): Response {

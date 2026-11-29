@@ -3,6 +3,7 @@ import { Album } from "../../../domain/entities/album.ts";
 import { Artist } from "../../../domain/entities/artist.ts";
 import { Genre } from "../../../domain/entities/genre.ts";
 import { Music } from "../../../domain/entities/music.ts";
+import { MAX_LYRICS_LENGTH } from "../../../domain/shared/lyrics.ts";
 import { birthdateSchema, EMAIL_MAX_LENGTH, NAME_MAX_LENGTH } from "../../auth/create-auth.ts";
 
 const ids = Joi.array().items(Joi.number().integer().positive());
@@ -56,6 +57,11 @@ export const genreSchema = Joi.object({
   name: Joi.string().trim().min(1).max(Genre.MAX_NAME_LENGTH).required(),
   // O domínio confere o formato de novo e guarda em maiúsculas (normalizeHexColor).
   color: Joi.string().trim().pattern(/^#[0-9A-Fa-f]{6}$/).required(),
+});
+
+/** O domínio tira os espaços e as quebras de linha do Windows antes de guardar (HU-31). */
+export const lyricsSchema = Joi.object({
+  text: Joi.string().trim().min(1).max(MAX_LYRICS_LENGTH).required(),
 });
 
 export const artistSchema = Joi.object({

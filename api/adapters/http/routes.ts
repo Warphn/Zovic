@@ -22,6 +22,7 @@ import {
   createMusicSchema,
   createUserSchema,
   genreSchema,
+  lyricsSchema,
   updateAlbumSchema,
   updateMusicSchema,
 } from "./schemas/admin-schemas.ts";
@@ -154,6 +155,7 @@ export function makeRouter(
   router.get("/musics", subscriberOnly, catalog.listMusics);
   router.post("/musics/:id/plays", subscriberOnly, catalog.recordPlay);
   router.get("/musics/:id/audio", subscriberOnly, catalog.musicAudio);
+  router.get("/musics/:id/lyrics", subscriberOnly, catalog.musicLyrics);
   router.get("/artists", subscriberOnly, catalog.listArtists);
   router.get("/artists/:id/image", subscriberOnly, catalog.artistImage);
   router.get("/albums", subscriberOnly, catalog.listAlbums);
@@ -177,6 +179,9 @@ export function makeRouter(
   adminRouter.post("/musics", receiveAudio, validateMultipartData(createMusicSchema), admin.createMusic);
   adminRouter.patch("/musics/:id", validateBody(updateMusicSchema), admin.updateMusic);
   adminRouter.delete("/musics/:id", admin.removeMusic);
+  // Letra em texto (HU-31)
+  adminRouter.put("/musics/:id/lyrics", validateBody(lyricsSchema), admin.setMusicLyrics);
+  adminRouter.delete("/musics/:id/lyrics", admin.removeMusicLyrics);
   // Multipart: o JSON dos campos na parte "data" e a imagem na parte "cover".
   adminRouter.post("/albums", receiveCover, validateMultipartData(createAlbumSchema), admin.createAlbum);
   adminRouter.put("/albums/:id/cover", receiveCover, admin.changeAlbumCover);

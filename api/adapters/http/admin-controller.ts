@@ -4,6 +4,7 @@ import { NotFoundError } from "../../domain/errors/domain-error.ts";
 import type { AdminQueries, CatalogQueries, PlayLog } from "../../domain/ports/admin-queries.ts";
 import { canSeeExplicit } from "../../domain/shared/age.ts";
 import type { GetMusicAudio } from "../../domain/use-cases/get-music-audio.ts";
+import type { GetMusicLyrics, RemoveMusicLyrics, SetMusicLyrics } from "../../domain/use-cases/music-lyrics.ts";
 import type { ManageCatalog } from "../../domain/use-cases/manage-catalog.ts";
 import type { ManageUsers } from "../../domain/use-cases/manage-users.ts";
 import type { LocalFileStorage } from "../storage/local-file-storage.ts";
@@ -41,6 +42,7 @@ export interface CatalogController {
   albumCover: RequestHandler;
   artistImage: RequestHandler;
   musicAudio: RequestHandler;
+  musicLyrics: RequestHandler;
   listGenres: RequestHandler;
   recordPlay: RequestHandler;
 }
@@ -51,6 +53,7 @@ export function makeCatalogController(
   covers: LocalFileStorage,
   audio: LocalFileStorage,
   getMusicAudio: GetMusicAudio,
+  getMusicLyrics: GetMusicLyrics,
 ): CatalogController {
   return {
     // Músicas removidas só aparecem para admins (e vêm com deletedAt preenchido).
@@ -89,6 +92,16 @@ export function makeCatalogController(
       // O <audio> usa o Range (206) para pular trechos, e cancela downloads o tempo todo.
       sendStoredFile(res, next, { path: audio.pathOf(audioFile), cacheControl: AUDIO_CACHE_CONTROL, notFoundMessage: "Audio not found" });
     },
+    musicLyrics: async (req, res) => {
+      res.json(
+        await getMusicLyrics.execute({
+          musicId: idParam(req),
+          birthdate: res.locals.birthdate,
+          now: new Date(),
+          isAdmin: res.locals.role === "admin",
+        }),
+      );
+    },
     listGenres: async (_req, res) => {
       res.json(await queries.listGenres());
     },
@@ -108,6 +121,8 @@ export interface AdminController {
   createMusic: RequestHandler;
   updateMusic: RequestHandler;
   removeMusic: RequestHandler;
+  setMusicLyrics: RequestHandler;
+  removeMusicLyrics: RequestHandler;
   createAlbum: RequestHandler;
   updateAlbum: RequestHandler;
   removeAlbum: RequestHandler;
@@ -127,6 +142,8 @@ export function makeAdminController(
   users: ManageUsers,
   catalog: ManageCatalog,
   removeComment: RemoveCommentAsAdminUseCase,
+  setMusicLyrics: SetMusicLyrics,
+  removeMusicLyrics: RemoveMusicLyrics,
 ): AdminController {
   return {
     stats: async (_req, res) => {
@@ -156,6 +173,13 @@ export function makeAdminController(
     },
     removeMusic: async (req, res) => {
       await catalog.deleteMusic(idParam(req));
+      res.sendStatus(204);
+    },
+    setMusicLyrics: async (req, res) => {
+      res.json(await setMusicLyrics.execute(idParam(req), req.body.text));
+    },
+    removeMusicLyrics: async (req, res) => {
+      await removeMusicLyrics.execute(idParam(req));
       res.sendStatus(204);
     },
     createAlbum: async (req, res) => {

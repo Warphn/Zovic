@@ -174,7 +174,7 @@ Arquivo: `api/domain/entities/music.ts` · Tabelas: `musics`, `artist_music`, `g
 | `id` | `number` | |
 | `name` | `string` | Até 255 caracteres. |
 | `duration` | `number` | Segundos, inteiro maior que zero. |
-| `lyricsId` | `number \| null` | Ainda não aponta para nenhuma tabela (letras em aberto no [Modelo ER](modelo-er.md)). |
+| `lyricsId` | `number \| null` | A letra da música na tabela `lyrics` (HU-31), ou `null` sem letra. |
 | `streams` | `number` | **Só leitura.** Começa em 0. |
 | `rating` | `number \| null` | **Só leitura.** Média das avaliações; `null` sem avaliações. |
 | `artistIds` | `number[]` | **Ao menos um.** |
@@ -197,6 +197,7 @@ Arquivo: `api/domain/entities/music.ts` · Tabelas: `musics`, `artist_music`, `g
 | `addGenre(genreId)` / `removeGenre(genreId)` | Vincula / desvincula um gênero. |
 | `changeAlbum(albumId)` | Troca o álbum; `null` tira a música do álbum. |
 | `setExplicit(isExplicit)` | Marca ou desmarca o conteúdo explícito. |
+| `changeLyrics(lyricsId)` | Aponta a música para a letra (HU-31); `null` deixa a música sem letra. |
 | `delete(now?)` | Soft delete. |
 
 ## Repositórios
@@ -215,6 +216,8 @@ As portas ficam em `api/domain/ports/` e as implementações em `api/adapters/db
 | `findByEmail(email)` | User (`UserEmailLookup`) | A conta ativa com esse email, já em minúsculas, ou `null`. Fica numa interface própria porque só o `AddCollaborator` (HU-19) precisa dela. |
 
 Os colaboradores da playlist (HU-19) não têm repositório próprio: os casos de uso de `playlist-collaborators.ts` (`ListCollaborators`, `AddCollaborator` e `RemoveCollaborator`) mudam os membros da `Playlist` e a salvam. Quem mexe nas músicas é conferido por `findMusicEditablePlaylist` (é membro). Renomear e apagar continuam com `findEditablePlaylist` (é o dono, admin). Gerenciar os colaboradores confere a playlist com `findVisiblePlaylist` e o dono com `isAdmin`, porque o colaborador também pode sair.
+
+As letras (HU-31) também não são uma entidade: o texto fica na porta `LyricsRepository` (`api/domain/ports/lyrics-repository.ts`, com `create`, `replace`, `findText` e `remove`), e a música guarda só o `lyricsId`. Os casos de uso de `music-lyrics.ts` (`GetMusicLyrics`, `SetMusicLyrics` e `RemoveMusicLyrics`) ligam as duas coisas. O texto passa por `validateLyrics` (`api/domain/shared/lyrics.ts`): sem espaços nas pontas, com `\n` no lugar do `\r\n` do Windows, e com até 20.000 caracteres.
 
 Erros do banco traduzidos para erros de domínio:
 

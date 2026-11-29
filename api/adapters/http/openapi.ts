@@ -1602,6 +1602,38 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/musics/{id}/lyrics": {
+      get: {
+        tags: ["Catálogo"],
+        summary: "Entrega a letra de uma música",
+        description:
+          "A letra em texto, cadastrada pelo admin (HU-31). As quebras de linha vêm como `\\n`. Sem letra cadastrada, responde 404, e a tela mostra \"Letra indisponível\". Como no áudio, a música explícita para quem não é maior de idade também responde 404.",
+        operationId: "getMusicLyrics",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        responses: {
+          "200": {
+            description: "A letra",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["text"],
+                  properties: { text: { type: "string", example: "Primeira linha da letra\nSegunda linha da letra" } },
+                },
+              },
+            },
+          },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/SubscriptionRequired" },
+          "404": {
+            description: "Música sem letra, inexistente, removida, ou explícita para uma conta que não é maior de idade",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Lyrics not found") } },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/admin/musics": {
       post: {
         tags: ["Admin"],
@@ -1675,6 +1707,69 @@ export const openApiDocument = {
           "403": { $ref: "#/components/responses/NotPlatformAdmin" },
           "404": {
             description: "Música, artista, gênero ou álbum inexistente ou removido",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Music not found") } },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
+    "/api/admin/musics/{id}/lyrics": {
+      put: {
+        tags: ["Admin"],
+        summary: "Cadastra ou troca a letra de uma música",
+        description:
+          "JSON com o texto da letra (HU-31). Os espaços das pontas saem, e as quebras de linha do Windows viram `\\n`. Se a música já tem letra, o texto é trocado.",
+        operationId: "setMusicLyrics",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["text"],
+                properties: { text: { type: "string", minLength: 1, maxLength: 20000, example: "Primeira linha da letra\nSegunda linha da letra" } },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "A letra guardada",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["text"],
+                  properties: { text: { type: "string", example: "Primeira linha da letra\nSegunda linha da letra" } },
+                },
+              },
+            },
+          },
+          "400": { description: "Texto vazio ou com mais de 20.000 caracteres", content: { "application/json": { schema: { $ref: "#/components/schemas/FieldValidationError" } } } },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "404": {
+            description: "Música inexistente ou removida",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Music not found") } },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+      delete: {
+        tags: ["Admin"],
+        summary: "Tira a letra de uma música",
+        description: "O texto é apagado, e a música fica sem letra (HU-31). Tirar a letra de uma música sem letra não é erro.",
+        operationId: "removeMusicLyrics",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        responses: {
+          "204": { description: "Letra tirada" },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "404": {
+            description: "Música inexistente ou removida",
             content: { "application/json": { schema: errorResponse("NOT_FOUND", "Music not found") } },
           },
           "500": { $ref: "#/components/responses/InternalError" },

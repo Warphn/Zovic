@@ -1,0 +1,21 @@
+meta {
+  name: Tirar a letra da música
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/musics/{{musicId}}/lyrics
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -172,6 +172,7 @@ curl -b cookies.txt -X POST http://localhost:3333/api/plans/me/invitations \
 | `GET /api/genres` | Lista os gêneros |
 | `POST /api/musics/:id/plays` | Registra uma reprodução: um evento em `user_event` e `streams + 1`. É ela que alimenta o `GET /api/history`. Responde 404 para música explícita quando a conta não é maior de idade. |
 | `GET /api/musics/:id/audio` | Entrega o MP3 da música (`audio/mpeg`). Aceita `Range` e responde 206 com o trecho, que é como o player pula para outro ponto. O cache é `private, no-cache`: o navegador confirma o arquivo guardado com a API (304), que confere a assinatura e a idade de novo. Responde 404 para música removida, sem arquivo ou explícita quando a conta não é maior de idade. |
+| `GET /api/musics/:id/lyrics` | Entrega a letra da música (HU-31), como `{ text }`, com as quebras de linha em `\n`. Responde 404 para música sem letra, e a tela mostra "Letra indisponível". Também responde 404 para música removida ou explícita quando a conta não é maior de idade. |
 
 O player do front toca o áudio pela `GET /api/musics/:id/audio` e chama a `POST /api/musics/:id/plays` quando o som começa, uma vez por audição. A página `/historico` atualiza a lista depois de cada reprodução registrada.
 
@@ -194,6 +195,7 @@ As rotas de `/api/admin/*` respondem 401 sem sessão e 403 para quem não é adm
 | `PATCH` e `DELETE` em `/api/admin/albums/:id` | Edita (nome, artistas e ano, em JSON) e remove álbuns |
 | `POST /api/admin/genres` | Cria um gênero, com nome e cor `#RRGGBB`. Um nome que já existe dá 409. |
 | `POST`, `PATCH` e `DELETE` em `/api/admin/artists` | Cria, renomeia e remove artistas. O nome é único entre os artistas ativos, sem diferenciar maiúsculas: criar ou renomear para um nome que já existe dá 409. Remover libera o nome. |
+| `PUT` e `DELETE` em `/api/admin/musics/:id/lyrics` | Cadastra ou troca a letra da música (JSON `{ text }`, de 1 a 20.000 caracteres) e tira a letra (HU-31). Tirar de uma música sem letra não é erro. |
 | `PUT` e `DELETE` em `/api/admin/artists/:id/image` | Põe ou troca a foto do artista (multipart com a parte `image`) e tira a foto (HU-36) |
 | `GET /api/admin/comment-reports` | Os comentários ativos com pelo menos uma denúncia (HU-39), dos mais denunciados para os menos. Cada um traz o texto, o autor, a música e as denúncias, com o motivo e quem denunciou. |
 | `DELETE /api/admin/comments/:id` | Remove qualquer comentário (HU-23), com soft delete: ele some para todos, inclusive da lista de denúncias. O banco guarda a data e o admin que removeu (`comments.deleted_by`). |
