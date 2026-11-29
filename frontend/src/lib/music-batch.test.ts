@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { createMusicsInOrder, moveItem, musicNameFromFileName, orderByIds, sortByFileName } from "./music-batch"
+import { createMusicsInOrder, MAX_AUDIO_BYTES, moveItem, musicNameFromFileName, orderByIds, sortByFileName, trackProblem } from "./music-batch"
 
 describe("musicNameFromFileName", () => {
   it("tira a extensão", () => {
@@ -99,5 +99,34 @@ describe("createMusicsInOrder", () => {
     await createMusicsInOrder(["a", "b"], async () => {}, (name) => created.push(name))
 
     expect(created).toEqual(["a", "b"])
+  })
+})
+
+describe("trackProblem (HU-41)", () => {
+  const readyTrack = { name: "Abertura", file: { size: 3_000_000 }, duration: 180, isReading: false }
+
+  it("aceita uma faixa com nome, dentro do limite e lida como áudio", () => {
+    expect(trackProblem(readyTrack)).toBeNull()
+  })
+
+  it("critério 3: marca o arquivo que não é MP3, e só ele, entre os escolhidos", () => {
+    // O navegador não consegue ler um arquivo que não é áudio, então ele fica sem duração
+    const notMp3 = { ...readyTrack, name: "Capa", duration: null }
+    const tracks = [readyTrack, notMp3, { ...readyTrack, name: "Final" }]
+
+    expect(tracks.map((track) => trackProblem(track))).toEqual([null, "Não é um MP3 válido.", null])
+  })
+
+  it("não marca a faixa enquanto o arquivo ainda está sendo lido", () => {
+    expect(trackProblem({ ...readyTrack, duration: null, isReading: true })).toBeNull()
+  })
+
+  it("marca o arquivo acima de 20 MB e aceita o que tem exatamente o limite", () => {
+    expect(trackProblem({ ...readyTrack, file: { size: MAX_AUDIO_BYTES + 1 } })).toBe("O áudio pode ter no máximo 20 MB.")
+    expect(trackProblem({ ...readyTrack, file: { size: MAX_AUDIO_BYTES } })).toBeNull()
+  })
+
+  it("marca a faixa sem nome, mesmo só com espaços", () => {
+    expect(trackProblem({ ...readyTrack, name: "   " })).toBe("Dê um nome para a faixa.")
   })
 })
