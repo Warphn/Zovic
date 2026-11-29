@@ -1943,6 +1943,49 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/admin/users/{id}/role": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Dá ou tira o papel de admin de uma conta (HU-27)",
+        description:
+          "`admin` dá acesso ao painel; `assinante` tira. A mudança vale na próxima requisição da pessoa. Pedir o papel que a conta já tem não muda nada. A plataforma nunca fica sem admin: tirar o papel do último admin ativo, inclusive o próprio, é recusado.",
+        operationId: "changeUserRole",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["role"],
+                properties: { role: { type: "string", enum: ["admin", "assinante"] } },
+              },
+              example: { role: "admin" },
+            },
+          },
+        },
+        responses: {
+          "204": { description: "Papel alterado" },
+          "400": { description: "Papel ausente ou inválido", content: { "application/json": { schema: { $ref: "#/components/schemas/FieldValidationError" } } } },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "404": {
+            description: "Conta inexistente ou removida",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "User not found") } },
+          },
+          "409": {
+            description: "A conta é o último admin ativo",
+            content: {
+              "application/json": {
+                schema: errorResponse("BUSINESS_RULE_ERROR", "The last platform admin cannot lose the admin role"),
+              },
+            },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/admin/comment-reports": {
       get: {
         tags: ["Admin"],

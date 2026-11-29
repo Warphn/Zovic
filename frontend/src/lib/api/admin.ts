@@ -157,6 +157,8 @@ export const adminApi = {
   listUsers: (search?: string, signal?: AbortSignal) => request<AdminUser[]>(`/admin/users${q(search)}`, { signal }),
   createUser: (input: NewUser) => request<AdminUser>("/admin/users", json("POST", input)),
   removeUser: (id: number) => request<void>(`/admin/users/${id}`, { method: "DELETE" }),
+  changeUserRole: ({ id, role }: { id: number; role: AdminUser["role"] }) =>
+    request<void>(`/admin/users/${id}/role`, json("PATCH", { role })),
   recentPlays: (id: number, signal?: AbortSignal) => request<RecentPlay[]>(`/admin/users/${id}/plays`, { signal }),
 
   createMusic: (input: NewMusicInput) => request<unknown>("/admin/musics", { method: "POST", body: musicFormData(input) }),
@@ -253,6 +255,12 @@ export function useCreateUser() {
 export function useRemoveUser() {
   const invalidate = useInvalidate("users")
   return useMutation({ mutationFn: adminApi.removeUser, onSuccess: invalidate })
+}
+
+/** Gives or takes the admin role (HU-27). */
+export function useChangeUserRole() {
+  const invalidate = useInvalidate("users")
+  return useMutation({ mutationFn: adminApi.changeUserRole, onSuccess: invalidate })
 }
 
 /**

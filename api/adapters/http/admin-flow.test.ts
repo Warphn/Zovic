@@ -197,6 +197,42 @@ describe("contas", () => {
   });
 });
 
+function changeRole(userId: number, role: string, cookie: string | null = adminCookie) {
+  return call(`/admin/users/${userId}/role`, cookie, { method: "PATCH", body: { role } });
+}
+
+// O critério 3 (o único admin não tira o próprio papel) fica no teste do domínio: o banco de teste tem os admins do seed.
+describe("papel de admin (HU-27)", () => {
+  it("critérios 1 e 2: o promovido passa a ver o painel, e perde o acesso quando outro admin tira o papel", async () => {
+    const promoted = await signUp("promovido");
+    expect((await call("/admin/stats", promoted.cookie)).status).toBe(403);
+
+    expect((await changeRole(promoted.id, "admin")).status).toBe(204);
+    expect((await call("/admin/stats", promoted.cookie)).status).toBe(200);
+    const listed = await json<{ id: number; role: string }[]>(await call(`/admin/users?q=promovido`, adminCookie));
+    expect(listed.find((user) => user.id === promoted.id)?.role).toBe("admin");
+
+    expect((await changeRole(promoted.id, "assinante")).status).toBe(204);
+    expect((await call("/admin/stats", promoted.cookie)).status).toBe(403);
+  });
+
+  it("critério 4: quem não é admin recebe 403 ao chamar a rota", async () => {
+    const target = await signUp("alvo");
+
+    expect((await changeRole(target.id, "admin", userCookie)).status).toBe(403);
+    expect((await changeRole(target.id, "admin", null)).status).toBe(401);
+  });
+
+  it("recusa papel inválido e conta inexistente ou removida", async () => {
+    const removed = await signUp("papel-removido");
+    expect((await call(`/admin/users/${removed.id}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+
+    expect((await changeRole(removed.id, "dono")).status).toBe(400);
+    expect((await changeRole(removed.id, "admin")).status).toBe(404);
+    expect((await changeRole(999_999_999, "admin")).status).toBe(404);
+  });
+});
+
 describe("catálogo e reproduções", () => {
   let artistId: number;
   let genreId: number;

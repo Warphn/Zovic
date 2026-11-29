@@ -10,6 +10,7 @@ import {
   type AdminUser,
   type NewUser,
   useAdminUsers,
+  useChangeUserRole,
   useCreateUser,
   useRecentPlays,
   useRemoveUser,
@@ -27,6 +28,7 @@ export default function AdminUsersPage() {
   const users = useAdminUsers(query)
   const [creating, setCreating] = React.useState(false)
   const [removing, setRemoving] = React.useState<AdminUser | null>(null)
+  const [changingRoleOf, setChangingRoleOf] = React.useState<AdminUser | null>(null)
   const [playsOf, setPlaysOf] = React.useState<AdminUser | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
 
@@ -107,6 +109,11 @@ export default function AdminUsersPage() {
                         <Button variant="outline" onClick={() => setPlaysOf(user)}>
                           Reproduções
                         </Button>
+                        {!user.deletedAt && (
+                          <Button variant="outline" onClick={() => setChangingRoleOf(user)}>
+                            {user.role === "admin" ? "Remover admin" : "Tornar admin"}
+                          </Button>
+                        )}
                         {!user.deletedAt && user.id !== selfId && (
                           <Button variant="destructive" onClick={() => setRemoving(user)}>
                             Remover
@@ -134,6 +141,18 @@ export default function AdminUsersPage() {
         onClose={() => setRemoving(null)}
         onRemoved={(user) => {
           setNotice(`Conta de ${user.name} removida.`)
+        }}
+      />
+      <ChangeRoleDialog
+        user={changingRoleOf}
+        isSelf={changingRoleOf?.id === selfId}
+        onClose={() => setChangingRoleOf(null)}
+        onChanged={(user) => {
+          setNotice(
+            user.role === "admin"
+              ? `${user.name} deixou de ser admin e perdeu o acesso ao painel.`
+              : `${user.name} agora é admin e vê o painel ao entrar.`,
+          )
         }}
       />
       <RecentPlaysDialog user={playsOf} onClose={() => setPlaysOf(null)} />
@@ -280,6 +299,72 @@ function RemoveUserDialog({
           </Button>
           <Button variant="destructive" size="lg" onClick={confirm} disabled={saving}>
             {saving ? "Removendo…" : "Remover conta"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Gives or takes the admin role (HU-27). The API refuses to take it from the last admin. */
+function ChangeRoleDialog({
+  user,
+  isSelf,
+  onClose,
+  onChanged,
+}: {
+  user: AdminUser | null
+  isSelf: boolean
+  onClose: () => void
+  /** Called with the user as it was before the change. */
+  onChanged: (user: AdminUser) => void
+}) {
+  const [error, setError] = React.useState<string | null>(null)
+  const [saving, setSaving] = React.useState(false)
+  const changeRole = useChangeUserRole()
+  const isPromoting = user?.role !== "admin"
+
+  const close = () => {
+    setError(null)
+    onClose()
+  }
+
+  const confirm = async () => {
+    if (!user) return
+    setSaving(true)
+    try {
+      await changeRole.mutateAsync({ id: user.id, role: isPromoting ? "admin" : "assinante" })
+      onChanged(user)
+      close()
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const description = isPromoting
+    ? "A pessoa passa a ver o painel de admin e pode gerenciar contas, conteúdo e denúncias."
+    : isSelf
+      ? "Você perde o acesso ao painel na hora. Só outro admin consegue devolver o papel."
+      : "A pessoa perde o acesso ao painel na próxima ação e volta a ser assinante."
+
+  return (
+    <Dialog open={user !== null} onOpenChange={(open) => !open && close()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {isPromoting ? `Tornar ${user?.name} admin?` : isSelf ? "Tirar o seu papel de admin?" : `Tirar o papel de admin de ${user?.name}?`}
+          </DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        {error && <Notice>{error}</Notice>}
+        <DialogFooter>
+          <Button variant="ghost" size="lg" onClick={close}>
+            Cancelar
+          </Button>
+          <Button variant={isPromoting ? "default" : "destructive"} size="lg" onClick={confirm} disabled={saving}>
+            {saving ? "Salvando…" : isPromoting ? "Tornar admin" : "Remover admin"}
           </Button>
         </DialogFooter>
       </DialogContent>

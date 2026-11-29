@@ -166,3 +166,21 @@ describe("comment moderation (HU-23 and HU-39)", () => {
     expect(sent[0]?.url).toEndWith("/api/admin/comments/42")
   })
 })
+
+describe("admin role (HU-27)", () => {
+  afterEach(() => {
+    mock.restore()
+  })
+
+  it("sends the new role to the user's role route", async () => {
+    const sent: { method: string | undefined; url: string; body: unknown }[] = []
+    spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      sent.push({ method: init?.method, url: String(url), body: JSON.parse(String(init?.body)) })
+      return new Response(null, { status: 204 })
+    })
+
+    await adminApi.changeUserRole({ id: 7, role: "admin" })
+
+    expect(sent[0]).toEqual({ method: "PATCH", url: expect.stringMatching(/\/api\/admin\/users\/7\/role$/), body: { role: "admin" } })
+  })
+})

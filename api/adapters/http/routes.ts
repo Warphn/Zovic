@@ -18,6 +18,7 @@ import { addCollaboratorSchema, playlistCollaboratorParamsSchema } from "./schem
 import { markListenedSchema, musicIdParamsSchema } from "./schemas/listened-schemas.ts";
 import {
   artistSchema,
+  changeRoleSchema,
   createAlbumSchema,
   createMusicSchema,
   createUserSchema,
@@ -172,6 +173,7 @@ export function makeRouter(
   adminRouter.get("/users", admin.listUsers);
   adminRouter.post("/users", validateBody(createUserSchema), admin.createUser);
   adminRouter.delete("/users/:id", admin.removeUser);
+  adminRouter.patch("/users/:id/role", validateBody(changeRoleSchema), admin.changeUserRole);
   adminRouter.get("/users/:id/plays", admin.recentPlays);
   // Multipart: o JSON dos campos na parte "data" e o MP3 na parte "audio".
   adminRouter.post("/musics", receiveAudio, validateMultipartData(createMusicSchema), admin.createMusic);

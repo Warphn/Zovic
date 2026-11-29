@@ -134,6 +134,8 @@ export interface UserAccounts {
   create(input: NewAccountInput): Promise<AdminUserItem>;
   find(id: number): Promise<{ id: number; role: "admin" | "assinante"; deletedAt: Date | null } | null>;
   countActiveAdmins(): Promise<number>;
+  /** Troca o papel da conta; a sessão lê o papel do banco a cada requisição, então vale na próxima (HU-27). */
+  changeRole(id: number, role: "admin" | "assinante"): Promise<void>;
   /** Soft delete e encerra as sessões abertas. */
   remove(id: number): Promise<void>;
 }

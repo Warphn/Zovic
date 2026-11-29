@@ -104,6 +104,7 @@ export interface AdminController {
   listUsers: RequestHandler;
   createUser: RequestHandler;
   removeUser: RequestHandler;
+  changeUserRole: RequestHandler;
   recentPlays: RequestHandler;
   createMusic: RequestHandler;
   updateMusic: RequestHandler;
@@ -140,6 +141,10 @@ export function makeAdminController(
     },
     removeUser: async (req, res) => {
       await users.remove(res.locals.userId, idParam(req));
+      res.sendStatus(204);
+    },
+    changeUserRole: async (req, res) => {
+      await users.changeRole(idParam(req), req.body.role);
       res.sendStatus(204);
     },
     recentPlays: async (req, res) => {

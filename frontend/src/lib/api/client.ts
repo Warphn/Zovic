@@ -18,6 +18,8 @@ const MESSAGES: Record<string, string> = {
   "Email already in use": "Já existe uma conta com esse email.",
   "Admins cannot remove their own account": "Você não pode remover a sua própria conta.",
   "The last platform admin cannot be removed": "Não dá para remover o último admin da plataforma.",
+  "The last platform admin cannot lose the admin role":
+    "Não dá para tirar o papel do último admin da plataforma. Torne outra conta admin antes.",
   "Music must have at least one artist": "A música precisa de pelo menos um artista.",
   // Music upload (api/domain/shared/audio.ts) and albums (api/domain/use-cases/manage-catalog.ts)
   "Music must have an audio file": "Escolha o arquivo de áudio da música.",

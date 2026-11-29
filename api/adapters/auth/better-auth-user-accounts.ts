@@ -67,6 +67,10 @@ export class BetterAuthUserAccounts implements UserAccounts {
     return Number(rows[0]?.count ?? 0);
   }
 
+  async changeRole(id: number, role: "admin" | "assinante"): Promise<void> {
+    await this.pool.query(`UPDATE "user" SET role = $1, updated_at = now() WHERE id = $2 AND deleted_at IS NULL`, [role, id]);
+  }
+
   async remove(id: number): Promise<void> {
     // O authenticate já recusa sessões de usuário removido; apagar as sessões deixa isso explícito no banco.
     const client = await this.pool.connect();

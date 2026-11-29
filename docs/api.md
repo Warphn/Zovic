@@ -32,7 +32,7 @@ Todo POST com cookie precisa do header `Origin`, que o navegador já manda. Essa
 ### Papel e maioridade
 
 - **Papel:** toda conta tem um papel em `user.role`, `assinante` (o padrão) ou `admin`. O visitante é quem não tem conta.
-- **Nenhuma rota muda o papel:** o cadastro ignora o campo e a rota `update-user` do Better Auth está desligada. O papel só muda com o `bun admin:promote <email>`, que recusa email inexistente, conta removida e a retirada do último admin ativo. A mudança vale na próxima requisição.
+- **Só um admin muda o papel:** o cadastro ignora o campo e a rota `update-user` do Better Auth está desligada. Um admin dá ou tira o papel pelo `PATCH /api/admin/users/:id/role` (HU-27), que é o que os botões "Tornar admin" e "Remover admin" do painel chamam. O primeiro admin de um banco novo sai do `bun admin:promote <email>`. Os dois caminhos recusam conta removida e a retirada do último admin ativo, e a mudança vale na próxima requisição.
 - **Maioridade:** a data de nascimento é obrigatória no cadastro e não pode ser trocada depois. O `get-session` devolve `user.isAdult`, que é `true` para quem já fez 18 anos no fuso de São Paulo (`api/domain/shared/age.ts`). Sem data de nascimento, o valor é `false`.
 
 ### Login no front
@@ -186,6 +186,7 @@ As rotas de `/api/admin/*` respondem 401 sem sessão e 403 para quem não é adm
 | `GET /api/admin/stats` | Números do painel: usuários, reproduções, músicas mais tocadas e reproduções por gênero |
 | `GET /api/admin/users` e `POST /api/admin/users` | Lista todas as contas, inclusive as removidas, e cria uma conta com email, senha, data de nascimento e papel |
 | `DELETE /api/admin/users/:id` | Remove a conta com soft delete e derruba as sessões. Ninguém remove a própria conta nem o último admin ativo. |
+| `PATCH /api/admin/users/:id/role` | Dá (`{ "role": "admin" }`) ou tira (`{ "role": "assinante" }`) o papel de admin. Responde 204, 404 para conta inexistente ou removida e 409 quando a conta é o último admin ativo, mesmo que seja o próprio. |
 | `GET /api/admin/users/:id/plays` | As últimas 50 reproduções da conta |
 | `POST /api/admin/musics` | Cadastra uma música com o arquivo de áudio, em multipart (veja abaixo) |
 | `PATCH` e `DELETE` em `/api/admin/musics/:id` | Edita (nome, duração, artistas, gêneros, álbum e explícito) e remove músicas. O `PATCH` é em JSON e não troca o áudio. |
