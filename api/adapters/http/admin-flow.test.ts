@@ -547,6 +547,31 @@ describe("cadastro de música com áudio e álbuns", () => {
     expect(stored.rows.map((row) => row.deleted_at)).toEqual([expect.any(Date), expect.any(Date)]);
   });
 
+  it("HU-29: artista removido leva as músicas exclusivas, e a parceria com outro artista fica", async () => {
+    const createTestArtist = async (name: string) => {
+      const artist = await json<{ id: number }>(
+        await call("/admin/artists", adminCookie, { method: "POST", body: { name: `${PREFIX} ${name} ${crypto.randomUUID().slice(0, 8)}` } }),
+      );
+      created.artist.push(artist.id);
+      return artist.id;
+    };
+    const soloist = await createTestArtist("solista");
+    const partner = await createTestArtist("parceiro");
+    const createMusic = async (name: string, artistIds: number[]) => {
+      const music = await json<{ id: number }>(await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} ${name}`, artistIds }, audioPart()));
+      created.musics.push(music.id);
+      return music.id;
+    };
+    const solo = await createMusic("solo", [soloist]);
+    const feat = await createMusic("feat", [soloist, partner]);
+
+    expect((await call(`/admin/artists/${soloist}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+
+    const listedIds = (await json<{ id: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, userCookie))).map((music) => music.id);
+    expect(listedIds).not.toContain(solo);
+    expect(listedIds).toContain(feat);
+  });
+
   it("assinante não cadastra música nem álbum", async () => {
     expect((await postMusic(userCookie, musicData(), audioPart())).status).toBe(403);
     const album = await postAlbum(userCookie, { name: "Invadido", artistIds: [artistId], year: 2000 });

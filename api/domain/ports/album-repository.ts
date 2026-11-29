@@ -5,4 +5,6 @@ export interface AlbumRepository {
   save(album: Album): Promise<void>;
   /** Só registros ativos: devolve null se não existir ou estiver apagado. */
   findById(id: number): Promise<Album | null>;
+  /** Os álbuns ativos em que o artista aparece, sozinho ou com outros (HU-29). */
+  findActiveByArtist(artistId: number): Promise<Album[]>;
 }

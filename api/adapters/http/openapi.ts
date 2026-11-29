@@ -2105,7 +2105,8 @@ export const openApiDocument = {
       delete: {
         tags: ["Admin"],
         summary: "Remove um artista",
-        description: "Soft delete: o artista some das listas, e o nome dele fica livre para um novo cadastro.",
+        description:
+          "Soft delete do artista e do que é só dele (HU-29): os álbuns e as músicas em que ele é o único artista ativo também são removidos, e um álbum removido leva todas as faixas. O que ele divide com outro artista ativo continua no catálogo. O nome dele fica livre para um novo cadastro.",
         operationId: "deleteArtist",
         security: [{ cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
