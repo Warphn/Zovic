@@ -38,7 +38,7 @@ bun db:audio
 3. O `--profile full` sobe a API e o site. A primeira vez demora alguns minutos, por causa do build.
 4. O `bun db:audio` copia os MP3 de demonstração para o container da API. Sem ele, as músicas aparecem, mas não tocam.
 
-Depois, abra http://localhost:3000 e entre com uma das [contas de teste](#contas-de-teste-e-fluxo-do-admin). Seis músicas tocam de verdade: **Pulso**, **Café na Varanda**, **Amplificador**, **Caderno de Rima**, **Sétima Menor** e **Aurora**. São faixas curtas e sintéticas, sem direito autoral, geradas por `scripts/demo-audio.ts`. As outras músicas do catálogo não têm áudio e não tocam.
+Depois, abra http://localhost:3000 e entre com uma das [contas de teste](#contas-de-teste-e-fluxo-do-admin). Seis músicas tocam de verdade: **Pulso**, **Café na Varanda**, **Amplificador**, **Caderno de Rima**, **Sétima Menor** e **Aurora**. São faixas curtas e sintéticas, sem direito autoral, geradas por `scripts/demo-audio.ts`. As outras músicas do catálogo não têm áudio: o player as mostra como **Indisponível** e passa para a próxima.
 
 | Conta | O que mostra |
 | --- | --- |
