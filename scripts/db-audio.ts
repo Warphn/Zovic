@@ -4,7 +4,7 @@
  *
  *   bun db:audio
  *
- * O seed LOCAL liga essas faixas a seis músicas do catálogo (api/prisma/seed/demo-audio.ts), e o
+ * O seed LOCAL liga essas faixas a todas as músicas do catálogo (api/prisma/seed/demo-audio.ts), e o
  * bun start roda esta cópia sozinho depois dele. Rode à mão depois de restaurar o dump.
  */
 import { $ } from "bun";

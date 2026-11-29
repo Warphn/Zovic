@@ -114,7 +114,7 @@ Os seeders `ALL` e `PROD` comparam pelo nome e **nunca apagam**: um item tirado 
 | Usuários | `LOCAL` | Usuários fictícios, alguns removidos. Todos entram com `nome.sobrenome@zovic.test` e a senha `zovic123`. A Úrsula Pires fica sem assinatura, como uma conta recém-cadastrada (`withoutPlan` em `users.ts`). |
 | Planos | `LOCAL` | Todo usuário em ao menos um plano, menos os marcados com `withoutPlan`, e todo plano com titular e dentro do limite do tipo (4 pessoas no Família, 1 no Individual). O seed para se uma conta marcada como sem plano estiver em algum. |
 | Catálogo | `LOCAL` | Artistas, álbuns (cada um com o ano) e músicas fictícios, com participações e um álbum em parceria (`catalog-data.ts`). Os álbuns não têm capa. |
-| Áudios de demonstração | `LOCAL` | Seis músicas (Pulso, Café na Varanda, Amplificador, Caderno de Rima, Sétima Menor e Aurora) ganham as faixas sintéticas de `db/dump/audio/`, com a duração do arquivo (`demo-audio.ts`). As outras músicas não têm áudio. O seed grava só o nome do arquivo: o `bun db:audio`, que o `bun start` roda depois do seed LOCAL, copia os MP3 para a API. |
+| Áudios de demonstração | `LOCAL` | Toda música do catálogo ganha a sua faixa sintética de `db/dump/audio/`, com a duração do arquivo, pelo manifesto `db/dump/audio/faixas.json` (`demo-audio.ts`). O seed para se uma música ficar sem áudio. Ele grava só o nome do arquivo: o `bun db:audio`, que o `bun start` roda depois do seed LOCAL, copia os MP3 para a API. |
 | Playlists | `LOCAL` | Playlists públicas e privadas, todas com admin |
 | Interações | `LOCAL` | Músicas salvas, avaliações, comentários e eventos. `musics.rating` recebe a média das avaliações ativas. A conta sem plano só tem cadastro e login, porque não acessa o catálogo. |
 | Admin padrão | `LOCAL` | `admin@zovic.test`, senha `admin`, sem plano. A senha é curta demais para o cadastro e só funciona porque o hash é gravado direto. |
@@ -169,7 +169,7 @@ O dump já tem o histórico do Flyway, então o `docker compose up flyway` segui
 
 O dump guarda o nome do arquivo de áudio de cada música, mas não o arquivo. Depois de restaurar, rode `bun db:audio` na raiz, com a API no ar, para copiar as faixas de demonstração para o volume `audio` dela. O passo a passo completo para quem vai avaliar o projeto está em [Rodar a partir do dump](../README.md#rodar-a-partir-do-dump).
 
-**Faixas de demonstração.** Os MP3 de `db/dump/audio/` são sintéticos e gerados por `bun scripts/demo-audio.ts`, que precisa do ffmpeg. O script sempre gera os mesmos arquivos. Se mudar a duração de uma faixa, atualize também `api/prisma/seed/demo-audio.ts`.
+**Faixas de demonstração.** Os MP3 de `db/dump/audio/` são sintéticos e gerados por `bun scripts/demo-audio.ts`, que precisa do ffmpeg. Ele gera uma faixa para cada música de `catalog-data.ts`, com o estilo do gênero do álbum, e grava o manifesto `faixas.json` com o arquivo e a duração de cada uma. O resultado é sempre o mesmo. Depois de mudar o catálogo, rode o script de novo antes do seed.
 
 ## Banco de produção
 

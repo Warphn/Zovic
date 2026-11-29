@@ -341,4 +341,5 @@ O Carlos escolheu os grupos do polimento e que o admin se adaptasse ao resto. A 
 | # | Prompt | Resultado |
 |---|---|---|
 | 1 | Gerar com ffmpeg: eu crio umas 6 faixas curtas, de 30 a 60 segundos, a partir de acordes e ritmos sintéticos. Não têm problema de direito autoral e são leves | O gerador [`scripts/demo-audio.ts`](../../scripts/demo-audio.ts) e as 6 faixas em `db/dump/audio/`; o passo do seed [`demo-audio.ts`](../../api/prisma/seed/demo-audio.ts), que liga as faixas a 6 músicas do catálogo; o `bun db:audio` em [`scripts/db-audio.ts`](../../scripts/db-audio.ts), que o `bun start` roda depois do seed LOCAL; e a seção "Rodar a partir do dump" do [`README.md`](../../README.md) |
+| 2 | Me ajude a criar mais músicas: retire as que aparecem como indisponíveis e aumente a quantidade de músicas disponíveis. | O gerador passa a ler o catálogo do seed e cria uma faixa de cerca de 30 segundos para cada uma das 63 músicas, no estilo do gênero do álbum, com o manifesto `db/dump/audio/faixas.json`; o seed liga todas as faixas e para se alguma música ficar sem áudio |
 

@@ -38,7 +38,7 @@ bun db:audio
 3. O `--profile full` sobe a API e o site. A primeira vez demora alguns minutos, por causa do build.
 4. O `bun db:audio` copia os MP3 de demonstração para o container da API. Sem ele, as músicas aparecem, mas não tocam.
 
-Depois, abra http://localhost:3000 e entre com uma das [contas de teste](#contas-de-teste-e-fluxo-do-admin). Seis músicas tocam de verdade: **Pulso**, **Café na Varanda**, **Amplificador**, **Caderno de Rima**, **Sétima Menor** e **Aurora**. São faixas curtas e sintéticas, sem direito autoral, geradas por `scripts/demo-audio.ts`. As outras músicas do catálogo não têm áudio: o player as mostra como **Indisponível** e passa para a próxima.
+Depois, abra http://localhost:3000 e entre com uma das [contas de teste](#contas-de-teste-e-fluxo-do-admin). Todas as 63 músicas do catálogo tocam de verdade. São faixas curtas (cerca de 30 segundos) e sintéticas, sem direito autoral, geradas por `scripts/demo-audio.ts`, com o estilo do gênero de cada álbum.
 
 | Conta | O que mostra |
 | --- | --- |
@@ -202,7 +202,7 @@ Menor de idade só se cadastra por convite do plano familiar. Quem já tem assin
 
 ### Demo do player
 
-1. Seis músicas do seed já tocam: Pulso, Café na Varanda, Amplificador, Caderno de Rima, Sétima Menor e Aurora, com as faixas de `db/dump/audio/`. Para tocar outras, cadastre em **Conteúdo**, como `admin@zovic.test`, músicas com um MP3 de verdade.
+1. Todas as músicas do seed já tocam, com as faixas sintéticas de `db/dump/audio/`. Para tocar um MP3 de verdade, cadastre a música em **Conteúdo**, como `admin@zovic.test`.
 2. Entre com uma conta com plano, busque a música e toque. A barra mostra o tempo real, pula para o ponto clicado (ou 5 s pelas setas) e controla o volume.
 3. **Adicionar à fila** (o ícone ao lado de "Adicionar à playlist") põe a música no fim da fila. No `/player`, o × de uma carta a tira da fila. No fim de uma música, a próxima começa sozinha.
 4. Na tela inicial, o ▶ sobre a capa de um álbum em **Novidades** toca o álbum inteiro. A barra, as cartas do `/player` e as listas de músicas mostram a capa do álbum da música.
