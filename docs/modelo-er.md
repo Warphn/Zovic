@@ -1,6 +1,6 @@
 # Modelo Entidade-Relacionamento
 
-O modelo de dados do Zovic. A fonte da verdade são as migrations em `db/migrations/`, e este documento acompanha a última delas (`V261116_090100__Aceita_musica_no_evento_de_ouvida.sql`).
+O modelo de dados do Zovic. A fonte da verdade são as migrations em `db/migrations/`, e este documento acompanha a última delas (`V261129_120000__Adiciona_letras.sql`).
 
 ### Diagrama gerado do banco
 
@@ -72,6 +72,7 @@ erDiagram
     album ||--|{ album_artist : "de"
     artist ||--o{ album_artist : "lança"
     musics ||--|{ artist_music : "de"
+    lyrics |o--o| musics : "é a letra de"
     artist ||--o{ artist_music : "cria"
 
     plan_type {
@@ -224,13 +225,18 @@ erDiagram
         serial id PK
         varchar name
         int duration "segundos"
-        int lyrics_id
+        int lyrics_id FK, UK
         int streams
         float rating
         varchar audio_file "nome do arquivo, como <uuid>.mp3"
         boolean is_explicit
         timestamptz created_at
         timestamptz deleted_at
+    }
+    lyrics {
+        serial id PK
+        text content
+        timestamptz created_at
     }
     genre_music {
         int genre_id PK, FK
@@ -315,7 +321,8 @@ As colunas estão no diagrama. As tabelas abaixo dizem o que cada uma guarda e a
 
 | Tabela | O que guarda | Regras |
 | --- | --- | --- |
-| `musics` | As músicas | `duration > 0`. `streams` e `rating` (a média das avaliações ativas) são estatísticas da própria música. `audio_file` é o nome do MP3 no armazenamento (`AUDIO_DIR`) e fica nulo nas músicas antigas, sem áudio. `is_explicit` marca o conteúdo explícito (padrão `false`). |
+| `musics` | As músicas | `duration > 0`. `streams` e `rating` (a média das avaliações ativas) são estatísticas da própria música. `audio_file` é o nome do MP3 no armazenamento (`AUDIO_DIR`) e fica nulo nas músicas antigas, sem áudio. `is_explicit` marca o conteúdo explícito (padrão `false`). `lyrics_id` aponta para a letra, e é único: cada letra é de uma música só. |
+| `lyrics` | As letras em texto (HU-31) | `content` não pode ser vazio. O admin cadastra, troca e tira a letra. Tirar apaga a linha, e o `lyrics_id` da música volta a ser nulo. |
 | `genre` | Os gêneros | Nome único entre os gêneros ativos. `color` obrigatória, no formato `#RRGGBB`. |
 | `album` | Os álbuns | `year >= 1900`. O limite "até o ano atual" fica no domínio. `cover_file` é o nome da imagem de capa no armazenamento (`COVER_DIR`). O ano e a capa são opcionais só nos álbuns antigos: todo álbum novo tem os dois. |
 | `artist` | Os artistas | Nome único entre os artistas ativos, sem diferenciar maiúsculas de minúsculas (índice em `lower(name)`). `image_file` é o nome da foto no armazenamento (`COVER_DIR`), opcional (HU-36). |
@@ -342,6 +349,3 @@ As tabelas vêm da migration `V261020_162546__Adota_Better_Auth.sql`. O Flyway �
 - **Exclusão em cascata:** apagar de verdade um usuário, uma música, uma playlist, um álbum, um artista ou um gênero apaga os vínculos deles. Na prática, isso quase não acontece, porque a aplicação usa soft delete. Um tipo de plano em uso não pode ser apagado.
 - **CHECKs ficam só no SQL.** O Prisma não os representa, então o `schema.prisma` não mostra essas regras.
 
-## Pontos em aberto
-
-- **Letras:** a coluna `musics.lyrics_id` existe, mas ainda não há tabela de letras.

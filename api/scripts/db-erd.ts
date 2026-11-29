@@ -32,7 +32,7 @@ const GROUPS: Record<string, { label: string; tables: string[] }> = {
   contas: { label: "Contas e planos", tables: ["user", "user_event", "plan_type", "plan", "plan_user", "plan_invitation"] },
   catalogo: {
     label: "Catálogo",
-    tables: ["musics", "album", "artist", "genre", "album_music", "artist_music", "album_artist", "genre_music", "album_genre"],
+    tables: ["musics", "lyrics", "album", "artist", "genre", "album_music", "artist_music", "album_artist", "genre_music", "album_genre"],
   },
   playlists: { label: "Playlists", tables: ["playlists", "playlist_user", "music_playlist"] },
   interacoes: { label: "Interações", tables: ["comments", "comment_reports", "rating", "music_user", "music_dislikes"] },
