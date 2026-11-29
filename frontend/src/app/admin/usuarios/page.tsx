@@ -1,11 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { History, ShieldMinus, ShieldPlus, UserX } from "lucide-react"
 import { Field, Loading, Notice, Section } from "@/components/admin/panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Tooltip } from "@/components/ui/tooltip"
+import { changeRoleLabel, unavailableActions } from "@/lib/admin-user-actions"
 import {
   type AdminUser,
   type NewUser,
@@ -76,64 +79,81 @@ export default function AdminUsersPage() {
                   <th className="px-2 py-2 text-right font-medium">Reproduções</th>
                   <th className="px-2 py-2 font-medium">Última reprodução</th>
                   <th className="px-2 py-2 font-medium">Criada em</th>
-                  <th className="px-2 py-2">
-                    <span className="sr-only">Ações</span>
+                  {/* One column per action, so each button stays at the same spot on every row */}
+                  <th className="w-px px-1 py-2">
+                    <span className="sr-only">Reproduções da conta</span>
+                  </th>
+                  <th className="w-px px-1 py-2">
+                    <span className="sr-only">Papel de admin</span>
+                  </th>
+                  <th className="w-px py-2 pr-2 pl-1">
+                    <span className="sr-only">Remover conta</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {users.data?.map((user) => (
-                  <tr key={user.id} className="border-t border-border/70 align-middle">
-                    <td className="px-2 py-2.5">
-                      <div className={user.deletedAt ? "font-medium text-muted-foreground line-through" : "font-medium"}>
-                        {user.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground">{user.email ?? "sem login"}</div>
-                    </td>
-                    <td className="px-2 py-2.5">
-                      <div className="flex flex-wrap gap-1">
-                        <Badge variant={user.role === "admin" ? "default" : "secondary"} className="text-[10px]">
-                          {user.role === "admin" ? "Admin" : "Assinante"}
-                        </Badge>
-                        {user.deletedAt && (
-                          <Badge variant="destructive" className="text-[10px]">
-                            Removida
+                {users.data?.map((user) => {
+                  const unavailable = unavailableActions(user, selfId)
+                  return (
+                    <tr key={user.id} className="border-t border-border/70 align-middle">
+                      <td className="px-2 py-2.5">
+                        <div className={user.deletedAt ? "font-medium text-muted-foreground line-through" : "font-medium"}>
+                          {user.name}
+                        </div>
+                        <div className="text-xs text-muted-foreground">{user.email ?? "sem login"}</div>
+                      </td>
+                      <td className="px-2 py-2.5">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant={user.role === "admin" ? "default" : "secondary"} className="text-[10px]">
+                            {user.role === "admin" ? "Admin" : "Assinante"}
                           </Badge>
+                          {user.deletedAt && (
+                            <Badge variant="destructive" className="text-[10px]">
+                              Removida
+                            </Badge>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-2 py-2.5">
+                        {user.subscription ? (
+                          <>
+                            <div>{user.subscription.type}</div>
+                            <div className="text-xs text-muted-foreground">{user.subscription.isManager ? "Gestor" : "Membro"}</div>
+                          </>
+                        ) : (
+                          <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
                         )}
-                      </div>
-                    </td>
-                    <td className="px-2 py-2.5">
-                      {user.subscription ? (
-                        <>
-                          <div>{user.subscription.type}</div>
-                          <div className="text-xs text-muted-foreground">{user.subscription.isManager ? "Gestor" : "Membro"}</div>
-                        </>
-                      ) : (
-                        <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
-                      )}
-                    </td>
-                    <td className="px-2 py-2.5 text-right tabular-nums">{user.plays.toLocaleString("pt-BR")}</td>
-                    <td className="px-2 py-2.5 text-muted-foreground">{user.lastPlayAt ? formatDateTime(user.lastPlayAt) : "—"}</td>
-                    <td className="px-2 py-2.5 text-muted-foreground">{formatDateTime(user.createdAt)}</td>
-                    <td className="px-2 py-2.5">
-                      <div className="flex justify-end gap-1.5">
-                        <Button variant="outline" onClick={() => setPlaysOf(user)}>
-                          Reproduções
-                        </Button>
-                        {!user.deletedAt && (
-                          <Button variant="outline" onClick={() => setChangingRoleOf(user)}>
-                            {user.role === "admin" ? "Remover admin" : "Tornar admin"}
-                          </Button>
-                        )}
-                        {!user.deletedAt && user.id !== selfId && (
-                          <Button variant="destructive" onClick={() => setRemoving(user)}>
-                            Remover
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-2 py-2.5 text-right tabular-nums">{user.plays.toLocaleString("pt-BR")}</td>
+                      <td className="px-2 py-2.5 text-muted-foreground">{user.lastPlayAt ? formatDateTime(user.lastPlayAt) : "—"}</td>
+                      <td className="px-2 py-2.5 text-muted-foreground">{formatDateTime(user.createdAt)}</td>
+                      <td className="px-1 py-2.5">
+                        <ActionButton label="Reproduções" unavailableReason={null} onClick={() => setPlaysOf(user)}>
+                          <History />
+                        </ActionButton>
+                      </td>
+                      <td className="px-1 py-2.5">
+                        <ActionButton
+                          label={changeRoleLabel(user)}
+                          unavailableReason={unavailable.changeRole}
+                          onClick={() => setChangingRoleOf(user)}
+                        >
+                          {user.role === "admin" ? <ShieldMinus /> : <ShieldPlus />}
+                        </ActionButton>
+                      </td>
+                      <td className="py-2.5 pr-2 pl-1">
+                        <ActionButton
+                          label="Remover"
+                          unavailableReason={unavailable.remove}
+                          isDestructive
+                          onClick={() => setRemoving(user)}
+                        >
+                          <UserX />
+                        </ActionButton>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -168,6 +188,41 @@ export default function AdminUsersPage() {
       />
       <RecentPlaysDialog user={playsOf} onClose={() => setPlaysOf(null)} />
     </Section>
+  )
+}
+
+/**
+ * An icon button whose tooltip says what it does. When the action does not apply to the account it
+ * stays in place, off, and the tooltip says why. It uses aria-disabled instead of disabled: a
+ * disabled button gets no hover nor focus, and the tooltip would never show.
+ */
+function ActionButton({
+  label,
+  unavailableReason,
+  isDestructive = false,
+  onClick,
+  children,
+}: {
+  label: string
+  unavailableReason: string | null
+  isDestructive?: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  const isUnavailable = unavailableReason !== null
+  return (
+    <Tooltip label={unavailableReason ?? label}>
+      <Button
+        variant={isDestructive ? "destructive" : "outline"}
+        size="icon-lg"
+        aria-label={isUnavailable ? `${label}: ${unavailableReason}` : label}
+        aria-disabled={isUnavailable || undefined}
+        className={isUnavailable ? "cursor-not-allowed opacity-40" : undefined}
+        onClick={isUnavailable ? undefined : onClick}
+      >
+        {children}
+      </Button>
+    </Tooltip>
   )
 }
 
