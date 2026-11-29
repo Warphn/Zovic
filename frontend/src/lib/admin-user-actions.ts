@@ -26,6 +26,22 @@ export function unavailableActions(account: AccountRow, selfId: number): Unavail
   }
 }
 
+/** The accounts split the way the table shows them: active admins, active subscribers and removed ones. */
+export interface AccountGroups<Account extends AccountRow> {
+  admins: Account[]
+  subscribers: Account[]
+  removed: Account[]
+}
+
+/** Splits the accounts into the table's sections, keeping the order the API sent them in. */
+export function groupAccounts<Account extends AccountRow>(accounts: Account[]): AccountGroups<Account> {
+  return {
+    admins: accounts.filter((account) => !account.deletedAt && account.role === "admin"),
+    subscribers: accounts.filter((account) => !account.deletedAt && account.role !== "admin"),
+    removed: accounts.filter((account) => account.deletedAt !== null),
+  }
+}
+
 /** The text of the role button, the same one the button had before it became an icon. */
 export function changeRoleLabel(account: AccountRow): string {
   return account.role === "admin" ? "Remover admin" : "Tornar admin"

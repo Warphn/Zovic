@@ -3,12 +3,11 @@
 import * as React from "react"
 import { History, ShieldMinus, ShieldPlus, UserX } from "lucide-react"
 import { Field, Loading, Notice, Section } from "@/components/admin/panel"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Tooltip } from "@/components/ui/tooltip"
-import { changeRoleLabel, unavailableActions } from "@/lib/admin-user-actions"
+import { changeRoleLabel, groupAccounts, unavailableActions } from "@/lib/admin-user-actions"
 import {
   type AdminUser,
   type NewUser,
@@ -42,6 +41,7 @@ export default function AdminUsersPage() {
   }, [search])
 
   const selfId = Number(session?.user.id)
+  const groups = groupAccounts(users.data ?? [])
 
   return (
     <Section
@@ -74,7 +74,6 @@ export default function AdminUsersPage() {
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">
                   <th className="px-2 py-2 font-medium">Conta</th>
-                  <th className="px-2 py-2 font-medium">Papel</th>
                   <th className="px-2 py-2 font-medium">Assinatura</th>
                   <th className="px-2 py-2 text-right font-medium">Reproduções</th>
                   <th className="px-2 py-2 font-medium">Última reprodução</th>
@@ -91,70 +90,19 @@ export default function AdminUsersPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {users.data?.map((user) => {
-                  const unavailable = unavailableActions(user, selfId)
-                  return (
-                    <tr key={user.id} className="border-t border-border/70 align-middle">
-                      <td className="px-2 py-2.5">
-                        <div className={user.deletedAt ? "font-medium text-muted-foreground line-through" : "font-medium"}>
-                          {user.name}
-                        </div>
-                        <div className="text-xs text-muted-foreground">{user.email ?? "sem login"}</div>
-                      </td>
-                      <td className="px-2 py-2.5">
-                        <div className="flex flex-wrap gap-1">
-                          <Badge variant={user.role === "admin" ? "default" : "secondary"} className="text-[10px]">
-                            {user.role === "admin" ? "Admin" : "Assinante"}
-                          </Badge>
-                          {user.deletedAt && (
-                            <Badge variant="destructive" className="text-[10px]">
-                              Removida
-                            </Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-2 py-2.5">
-                        {user.subscription ? (
-                          <>
-                            <div>{user.subscription.type}</div>
-                            <div className="text-xs text-muted-foreground">{user.subscription.isManager ? "Gestor" : "Membro"}</div>
-                          </>
-                        ) : (
-                          <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
-                        )}
-                      </td>
-                      <td className="px-2 py-2.5 text-right tabular-nums">{user.plays.toLocaleString("pt-BR")}</td>
-                      <td className="px-2 py-2.5 text-muted-foreground">{user.lastPlayAt ? formatDateTime(user.lastPlayAt) : "—"}</td>
-                      <td className="px-2 py-2.5 text-muted-foreground">{formatDateTime(user.createdAt)}</td>
-                      <td className="px-1 py-2.5">
-                        <ActionButton label="Reproduções" unavailableReason={null} onClick={() => setPlaysOf(user)}>
-                          <History />
-                        </ActionButton>
-                      </td>
-                      <td className="px-1 py-2.5">
-                        <ActionButton
-                          label={changeRoleLabel(user)}
-                          unavailableReason={unavailable.changeRole}
-                          onClick={() => setChangingRoleOf(user)}
-                        >
-                          {user.role === "admin" ? <ShieldMinus /> : <ShieldPlus />}
-                        </ActionButton>
-                      </td>
-                      <td className="py-2.5 pr-2 pl-1">
-                        <ActionButton
-                          label="Remover"
-                          unavailableReason={unavailable.remove}
-                          isDestructive
-                          onClick={() => setRemoving(user)}
-                        >
-                          <UserX />
-                        </ActionButton>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
+              {ACCOUNT_SECTIONS.map((section) => (
+                <AccountSection
+                  key={section.key}
+                  title={section.title}
+                  emptyText={section.emptyText}
+                  className={section.className}
+                  accounts={groups[section.key]}
+                  selfId={selfId}
+                  onShowPlays={setPlaysOf}
+                  onChangeRole={setChangingRoleOf}
+                  onRemove={setRemoving}
+                />
+              ))}
             </table>
           </div>
         )}
@@ -188,6 +136,117 @@ export default function AdminUsersPage() {
       />
       <RecentPlaysDialog user={playsOf} onClose={() => setPlaysOf(null)} />
     </Section>
+  )
+}
+
+/** Columns of the accounts table: account, subscription, plays, last play, created at and the 3 actions. */
+const ACCOUNT_COLUMNS = 8
+
+/** The table's sections, top to bottom. Admins get a warm background, so they stand apart from subscribers. */
+const ACCOUNT_SECTIONS = [
+  { key: "admins", title: "Admins", emptyText: "Nenhum admin encontrado.", className: "bg-primary/[0.07]" },
+  { key: "subscribers", title: "Assinantes", emptyText: "Nenhum assinante encontrado.", className: undefined },
+  { key: "removed", title: "Removidas", emptyText: "Nenhuma conta removida.", className: "text-muted-foreground" },
+] as const
+
+/** One section of the table: a header row with the count, then the accounts, or a line saying there are none. */
+function AccountSection({
+  title,
+  emptyText,
+  className,
+  accounts,
+  selfId,
+  onShowPlays,
+  onChangeRole,
+  onRemove,
+}: {
+  title: string
+  emptyText: string
+  className: string | undefined
+  accounts: AdminUser[]
+  selfId: number
+  onShowPlays: (account: AdminUser) => void
+  onChangeRole: (account: AdminUser) => void
+  onRemove: (account: AdminUser) => void
+}) {
+  return (
+    <tbody className={className}>
+      <tr className="border-t-2 border-border">
+        <th colSpan={ACCOUNT_COLUMNS} scope="colgroup" className="px-2 pt-4 pb-2 text-left text-xs font-semibold text-foreground">
+          {title} <span className="font-normal text-muted-foreground">· {accounts.length.toLocaleString("pt-BR")}</span>
+        </th>
+      </tr>
+      {accounts.length === 0 ? (
+        <tr className="border-t border-border/70">
+          <td colSpan={ACCOUNT_COLUMNS} className="px-2 py-3 text-sm text-muted-foreground">
+            {emptyText}
+          </td>
+        </tr>
+      ) : (
+        accounts.map((account) => (
+          <AccountTableRow
+            key={account.id}
+            account={account}
+            selfId={selfId}
+            onShowPlays={onShowPlays}
+            onChangeRole={onChangeRole}
+            onRemove={onRemove}
+          />
+        ))
+      )}
+    </tbody>
+  )
+}
+
+function AccountTableRow({
+  account,
+  selfId,
+  onShowPlays,
+  onChangeRole,
+  onRemove,
+}: {
+  account: AdminUser
+  selfId: number
+  onShowPlays: (account: AdminUser) => void
+  onChangeRole: (account: AdminUser) => void
+  onRemove: (account: AdminUser) => void
+}) {
+  const unavailable = unavailableActions(account, selfId)
+  return (
+    <tr className="border-t border-border/70 align-middle">
+      <td className="px-2 py-2.5">
+        <div className={account.deletedAt ? "font-medium line-through" : "font-medium"}>{account.name}</div>
+        <div className="text-xs text-muted-foreground">{account.email ?? "sem login"}</div>
+      </td>
+      <td className="px-2 py-2.5">
+        {account.subscription ? (
+          <>
+            <div>{account.subscription.type}</div>
+            <div className="text-xs text-muted-foreground">{account.subscription.isManager ? "Gestor" : "Membro"}</div>
+          </>
+        ) : (
+          <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
+        )}
+      </td>
+      <td className="px-2 py-2.5 text-right tabular-nums">{account.plays.toLocaleString("pt-BR")}</td>
+      <td className="px-2 py-2.5 text-muted-foreground">{account.lastPlayAt ? formatDateTime(account.lastPlayAt) : "—"}</td>
+      <td className="px-2 py-2.5 text-muted-foreground">{formatDateTime(account.createdAt)}</td>
+      <td className="px-1 py-2.5">
+        <ActionButton label="Reproduções" unavailableReason={null} onClick={() => onShowPlays(account)}>
+          <History />
+        </ActionButton>
+      </td>
+      <td className="px-1 py-2.5">
+        <ActionButton label={changeRoleLabel(account)} unavailableReason={unavailable.changeRole} onClick={() => onChangeRole(account)}>
+          {account.role === "admin" ? <ShieldMinus /> : <ShieldPlus />}
+        </ActionButton>
+      </td>
+      <td className="py-2.5 pr-2 pl-1">
+        <ActionButton label="Remover" unavailableReason={unavailable.remove} isDestructive onClick={() => onRemove(account)}>
+          <UserX />
+        </ActionButton>
+      </td>
+    </tr>
   )
 }
 
