@@ -20,6 +20,7 @@ import {
 import { apiErrorMessage } from "@/lib/api/client"
 import { useSession } from "@/lib/auth/client"
 import { formatDateTime } from "@/lib/format-date-time"
+import { cn } from "@/lib/utils"
 
 const EMPTY_USER: NewUser = { name: "", email: "", password: "", birthdate: "", role: "assinante" }
 
@@ -70,32 +71,15 @@ export default function AdminUsersPage() {
           <p className="text-sm text-muted-foreground">Nenhuma conta encontrada.</p>
         ) : (
           <div className="-mx-2 overflow-x-auto">
+            {/* One table for the three sections, so the columns line up across them */}
             <table className="w-full min-w-[52rem] text-sm">
-              <thead>
-                <tr className="text-left text-xs text-muted-foreground">
-                  <th className="px-2 py-2 font-medium">Conta</th>
-                  <th className="px-2 py-2 font-medium">Assinatura</th>
-                  <th className="px-2 py-2 text-right font-medium">Reproduções</th>
-                  <th className="px-2 py-2 font-medium">Última reprodução</th>
-                  <th className="px-2 py-2 font-medium">Criada em</th>
-                  {/* One column per action, so each button stays at the same spot on every row */}
-                  <th className="w-px px-1 py-2">
-                    <span className="sr-only">Reproduções da conta</span>
-                  </th>
-                  <th className="w-px px-1 py-2">
-                    <span className="sr-only">Papel de admin</span>
-                  </th>
-                  <th className="w-px py-2 pr-2 pl-1">
-                    <span className="sr-only">Remover conta</span>
-                  </th>
-                </tr>
-              </thead>
-              {ACCOUNT_SECTIONS.map((section) => (
+              {ACCOUNT_SECTIONS.map((section, index) => (
                 <AccountSection
                   key={section.key}
                   title={section.title}
                   emptyText={section.emptyText}
                   className={section.className}
+                  isFirst={index === 0}
                   accounts={groups[section.key]}
                   selfId={selfId}
                   onShowPlays={setPlaysOf}
@@ -154,6 +138,7 @@ function AccountSection({
   title,
   emptyText,
   className,
+  isFirst,
   accounts,
   selfId,
   onShowPlays,
@@ -163,6 +148,8 @@ function AccountSection({
   title: string
   emptyText: string
   className: string | undefined
+  /** The sections after the first start with a wide gap: tbody takes no margin, so the title row pads it. */
+  isFirst: boolean
   accounts: AdminUser[]
   selfId: number
   onShowPlays: (account: AdminUser) => void
@@ -171,9 +158,31 @@ function AccountSection({
 }) {
   return (
     <tbody className={className}>
-      <tr className="border-t-2 border-border">
-        <th colSpan={ACCOUNT_COLUMNS} scope="colgroup" className="px-2 pt-4 pb-2 text-left text-xs font-semibold text-foreground">
-          {title} <span className="font-normal text-muted-foreground">· {accounts.length.toLocaleString("pt-BR")}</span>
+      <tr>
+        <th
+          colSpan={ACCOUNT_COLUMNS}
+          scope="colgroup"
+          className={cn("px-2 pb-1 text-left text-lg font-semibold text-foreground", isFirst ? "pt-4" : "pt-14")}
+        >
+          {title} <span className="text-sm font-normal text-muted-foreground">· {accounts.length.toLocaleString("pt-BR")}</span>
+        </th>
+      </tr>
+      {/* The column names again in each section, so each one reads on its own */}
+      <tr className="text-left text-xs text-foreground">
+        <th scope="col" className="px-2 py-2 font-semibold">Conta</th>
+        <th scope="col" className="px-2 py-2 font-semibold">Assinatura</th>
+        <th scope="col" className="px-2 py-2 text-right font-semibold">Reproduções</th>
+        <th scope="col" className="px-2 py-2 font-semibold">Última reprodução</th>
+        <th scope="col" className="px-2 py-2 font-semibold">Criada em</th>
+        {/* One column per action, so each button stays at the same spot on every row */}
+        <th scope="col" className="w-px px-1 py-2">
+          <span className="sr-only">Reproduções da conta</span>
+        </th>
+        <th scope="col" className="w-px px-1 py-2">
+          <span className="sr-only">Papel de admin</span>
+        </th>
+        <th scope="col" className="w-px py-2 pr-2 pl-1">
+          <span className="sr-only">Remover conta</span>
         </th>
       </tr>
       {accounts.length === 0 ? (
