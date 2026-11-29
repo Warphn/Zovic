@@ -10,6 +10,7 @@
  */
 import { seedAdmin } from "./admin.ts";
 import { seedCatalog } from "./catalog.ts";
+import { seedDemoAudio } from "./demo-audio.ts";
 import { seedGenres } from "./genres.ts";
 import { seedInteractions } from "./interactions.ts";
 import { seedPlanTypes } from "./plan-types.ts";
@@ -25,6 +26,7 @@ export const seeders: Seeder[] = [
   { name: "Usuários", env: "LOCAL", run: seedUsers },
   { name: "Planos", env: "LOCAL", run: seedPlans },
   { name: "Catálogo", env: "LOCAL", run: seedCatalog },
+  { name: "Áudios de demonstração", env: "LOCAL", run: seedDemoAudio },
   { name: "Playlists", env: "LOCAL", run: seedPlaylists },
   { name: "Interações", env: "LOCAL", run: seedInteractions },
   { name: "Admin padrão", env: "LOCAL", run: seedAdmin },

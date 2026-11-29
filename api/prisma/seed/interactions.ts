@@ -8,6 +8,7 @@
  */
 import { UserEventType } from "../../generated/prisma/enums.ts";
 import { day, random, type Seeder } from "./support.ts";
+import { USERS_WITHOUT_PLAN } from "./users.ts";
 
 const COMMENTS = [
   "Que música boa!",
@@ -30,10 +31,15 @@ const COMMENTS = [
 /** Notas de 1 a 5, com mais peso para as notas altas. */
 const SCORES = [1, 2, 3, 3, 4, 4, 4, 5, 5, 5] as const;
 
+/** Quem não tem plano não acessa o catálogo (HU-10), então não salva, avalia, comenta nem toca nada. */
+function hasPlan(user: { name: string }): boolean {
+  return !USERS_WITHOUT_PLAN.includes(user.name);
+}
+
 export const seedInteractions: Seeder["run"] = async (tx) => {
   const rnd = random(2026);
   const users = await tx.user.findMany({ orderBy: { id: "asc" } });
-  const active = users.filter((user) => !user.deletedAt);
+  const active = users.filter((user) => !user.deletedAt && hasPlan(user));
   const musics = await tx.music.findMany({ where: { deletedAt: null }, orderBy: { id: "asc" } });
 
   // Músicas salvas: algumas removidas depois (soft delete).
@@ -81,7 +87,7 @@ export const seedInteractions: Seeder["run"] = async (tx) => {
     for (let s = 0; s < sessions; s++) {
       const start = 30 + u + s * 3;
       list.push({ userId: user.id, eventType: UserEventType.login, createdAt: day(start, 8) });
-      const plays = rnd.int(2, 8);
+      const plays = hasPlan(user) ? rnd.int(2, 8) : 0;
       for (let p = 0; p < plays; p++) {
         const eventType = rnd.chance(0.25) ? UserEventType.music_skip : UserEventType.music_play;
         list.push({ userId: user.id, eventType, createdAt: day(start, 9 + p), musicId: rnd.pick(musics).id });

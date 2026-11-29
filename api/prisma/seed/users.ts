@@ -1,6 +1,6 @@
 /**
- * Usuários fictícios (LOCAL). Os dois últimos têm soft delete. Elisa é admin; Heitor e Isabela
- * são menores de idade.
+ * Usuários fictícios (LOCAL). Tiago e Vitória têm soft delete. Elisa é admin; Heitor e Isabela
+ * são menores de idade. Úrsula não tem assinatura.
  * Todos ganham credenciais: email `nome.sobrenome@zovic.test` (sem acentos) e senha `zovic123`.
  */
 import { hashPassword } from "better-auth/crypto";
@@ -27,7 +27,13 @@ export const USERS = [
   { name: "Sofia Teixeira", birthdate: "2000-07-07" },
   { name: "Tiago Moura", birthdate: "1985-11-11", deleted: true },
   { name: "Vitória Campos", birthdate: "1997-01-21", deleted: true },
+  // A conta como o cadastro cria (HU-02): adulta e sem plano. No fim da lista, para não mudar
+  // os ids nem as datas das outras.
+  { name: "Úrsula Pires", birthdate: "1994-04-04", withoutPlan: true },
 ] as const;
+
+/** Contas que o seed deixa sem assinatura de propósito. */
+export const USERS_WITHOUT_PLAN: readonly string[] = USERS.filter((user) => "withoutPlan" in user).map((user) => user.name);
 
 export const SEED_PASSWORD = "zovic123";
 
@@ -67,5 +73,5 @@ export const seedUsers: Seeder["run"] = async (tx) => {
   });
 
   const deleted = USERS.filter((user) => "deleted" in user).length;
-  return `${USERS.length} usuários (${deleted} com soft delete, 1 admin), todos com login (senha ${SEED_PASSWORD})`;
+  return `${USERS.length} usuários (${deleted} com soft delete, 1 admin, ${USERS_WITHOUT_PLAN.length} sem plano), todos com login (senha ${SEED_PASSWORD})`;
 };

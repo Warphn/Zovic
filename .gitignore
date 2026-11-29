@@ -9,6 +9,8 @@ fma_full/
 
 # Áudio das faixas selecionadas
 *.mp3
+# …menos as faixas sintéticas de demonstração do dump, geradas por scripts/demo-audio.ts
+!db/dump/audio/*.mp3
 *.flac
 *.wav
 *.ogg

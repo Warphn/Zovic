@@ -11,6 +11,7 @@ import { $, type ShellPromise } from "bun";
 import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pkg from "../package.json";
+import { installDemoAudio } from "./db-audio.ts";
 import { openProductionDb } from "./db-connect.ts";
 
 type Env = "backend" | "frontend" | "full";
@@ -150,6 +151,12 @@ async function seedDatabase(seed: Exclude<Seed, "none">) {
   p.log.step(`bun run db:seed --env=${seed}`);
   const result = await $`bun run db:seed --env=${seed}`.cwd(API).nothrow();
   if (result.exitCode !== 0) process.exit(result.exitCode);
+
+  // O seed LOCAL liga as faixas de demonstração a músicas do catálogo: sem os arquivos, elas não tocariam
+  if (seed === "local") {
+    const destinations = await installDemoAudio();
+    p.log.success(`Faixas de demonstração copiadas para ${destinations.join(" e ")}`);
+  }
 }
 
 function seedFromArgs(args: string[]): Seed | undefined {
