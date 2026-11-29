@@ -1943,6 +1943,57 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/admin/users": {
+      get: {
+        tags: ["Admin"],
+        summary: "Lista as contas (HU-26)",
+        description:
+          "Todas as contas, inclusive as removidas (no fim da lista), por nome. `q` filtra por nome ou email. Cada conta traz o papel, a assinatura ativa e as reproduções.",
+        operationId: "listUsers",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "q", in: "query", required: false, schema: { type: "string" }, example: "andrade" }],
+        responses: {
+          "200": {
+            description: "As contas",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    required: ["id", "name", "email", "role", "birthdate", "createdAt", "deletedAt", "plays", "lastPlayAt", "subscription"],
+                    properties: {
+                      id: { type: "integer", example: 4 },
+                      name: { type: "string", example: "Ana Andrade" },
+                      email: { type: "string", nullable: true, example: "ana.andrade@zovic.test" },
+                      role: { type: "string", enum: ["admin", "assinante"] },
+                      birthdate: { type: "string", format: "date", nullable: true, example: "1985-04-12" },
+                      createdAt: { type: "string", format: "date-time" },
+                      deletedAt: { type: "string", format: "date-time", nullable: true },
+                      plays: { type: "integer", description: "Reproduções da conta", example: 14 },
+                      lastPlayAt: { type: "string", format: "date-time", nullable: true },
+                      subscription: {
+                        type: "object",
+                        nullable: true,
+                        description: "O plano ativo; null sem assinatura",
+                        required: ["type", "isManager"],
+                        properties: {
+                          type: { type: "string", example: "Família" },
+                          isManager: { type: "boolean", description: "A conta gerencia o plano", example: true },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/admin/users/{id}/role": {
       patch: {
         tags: ["Admin"],

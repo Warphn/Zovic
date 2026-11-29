@@ -31,6 +31,7 @@ class InMemoryAccounts implements UserAccounts {
       deletedAt: null,
       plays: 0,
       lastPlayAt: null,
+      subscription: null,
     };
   }
 

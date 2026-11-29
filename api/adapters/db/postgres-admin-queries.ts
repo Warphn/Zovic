@@ -167,6 +167,7 @@ interface UserRow {
   deleted_at: Date | null;
   plays: string;
   last_play_at: Date | null;
+  subscription: AdminUserItem["subscription"];
 }
 
 export class PostgresAdminQueries implements AdminQueries {
@@ -239,7 +240,15 @@ export class PostgresAdminQueries implements AdminQueries {
   async listUsers(search?: string): Promise<AdminUserItem[]> {
     const { rows } = await this.pool.query<UserRow>(
       `SELECT u.id, u.name, u.email, u.role, u.birthdate, u.created_at, u.deleted_at,
-         count(e.id) AS plays, max(e.created_at) AS last_play_at
+         count(e.id) AS plays, max(e.created_at) AS last_play_at,
+         -- O plano ativo mais recente, como em postgres-subscription-repository.ts
+         (SELECT json_build_object('type', pt.name, 'isManager', pu.is_admin)
+            FROM plan_user pu
+            JOIN plan p ON p.id = pu.plan_id
+            JOIN plan_type pt ON pt.id = p.type_id
+            WHERE pu.user_id = u.id AND p.deleted_at IS NULL
+            ORDER BY p.created_at DESC, p.id DESC
+            LIMIT 1) AS subscription
        FROM "user" u
        LEFT JOIN user_event e ON e.user_id = u.id AND e.event_type = 'music_play'
        WHERE $1::text IS NULL OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
@@ -333,5 +342,6 @@ export function toAdminUser(row: UserRow): AdminUserItem {
     deletedAt: iso(row.deleted_at),
     plays: Number(row.plays),
     lastPlayAt: iso(row.last_play_at),
+    subscription: row.subscription,
   };
 }

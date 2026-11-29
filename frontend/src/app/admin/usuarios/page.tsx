@@ -67,11 +67,12 @@ export default function AdminUsersPage() {
           <p className="text-sm text-muted-foreground">Nenhuma conta encontrada.</p>
         ) : (
           <div className="-mx-2 overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-sm">
+            <table className="w-full min-w-[52rem] text-sm">
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">
                   <th className="px-2 py-2 font-medium">Conta</th>
                   <th className="px-2 py-2 font-medium">Papel</th>
+                  <th className="px-2 py-2 font-medium">Assinatura</th>
                   <th className="px-2 py-2 text-right font-medium">Reproduções</th>
                   <th className="px-2 py-2 font-medium">Última reprodução</th>
                   <th className="px-2 py-2 font-medium">Criada em</th>
@@ -100,6 +101,16 @@ export default function AdminUsersPage() {
                           </Badge>
                         )}
                       </div>
+                    </td>
+                    <td className="px-2 py-2.5">
+                      {user.subscription ? (
+                        <>
+                          <div>{user.subscription.type}</div>
+                          <div className="text-xs text-muted-foreground">{user.subscription.isManager ? "Gestor" : "Membro"}</div>
+                        </>
+                      ) : (
+                        <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
+                      )}
                     </td>
                     <td className="px-2 py-2.5 text-right tabular-nums">{user.plays.toLocaleString("pt-BR")}</td>
                     <td className="px-2 py-2.5 text-muted-foreground">{user.lastPlayAt ? formatDateTime(user.lastPlayAt) : "—"}</td>

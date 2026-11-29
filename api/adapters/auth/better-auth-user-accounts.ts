@@ -48,6 +48,8 @@ export class BetterAuthUserAccounts implements UserAccounts {
       deletedAt: null,
       plays: 0,
       lastPlayAt: null,
+      // Conta recém-criada pelo painel ainda não tem plano
+      subscription: null,
     };
   }
 

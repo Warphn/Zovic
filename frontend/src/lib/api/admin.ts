@@ -20,6 +20,8 @@ export interface AdminUser {
   deletedAt: string | null
   plays: number
   lastPlayAt: string | null
+  /** The account's active plan (HU-26): "Individual" or "Família", and whether it manages the plan; null without one. */
+  subscription: { type: string; isManager: boolean } | null
 }
 
 export interface RecentPlay {

@@ -184,7 +184,7 @@ As rotas de `/api/admin/*` respondem 401 sem sessão e 403 para quem não é adm
 | Rota | O que faz |
 | --- | --- |
 | `GET /api/admin/stats` | Números do painel: usuários, reproduções, músicas mais tocadas e reproduções por gênero |
-| `GET /api/admin/users` e `POST /api/admin/users` | Lista todas as contas, inclusive as removidas, e cria uma conta com email, senha, data de nascimento e papel |
+| `GET /api/admin/users` e `POST /api/admin/users` | Lista todas as contas, inclusive as removidas, com o papel, a assinatura ativa (`subscription`: o tipo do plano e se a conta o gerencia, ou `null`) e as reproduções. O `POST` cria uma conta com email, senha, data de nascimento e papel. |
 | `DELETE /api/admin/users/:id` | Remove a conta com soft delete e derruba as sessões. Ninguém remove a própria conta nem o último admin ativo. |
 | `PATCH /api/admin/users/:id/role` | Dá (`{ "role": "admin" }`) ou tira (`{ "role": "assinante" }`) o papel de admin. Responde 204, 404 para conta inexistente ou removida e 409 quando a conta é o último admin ativo, mesmo que seja o próprio. |
 | `GET /api/admin/users/:id/plays` | As últimas 50 reproduções da conta |

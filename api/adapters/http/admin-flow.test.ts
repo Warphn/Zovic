@@ -158,6 +158,19 @@ describe("acesso ao painel", () => {
 });
 
 describe("contas", () => {
+  it("HU-26, critério 1: a lista mostra nome, email, papel e assinatura", async () => {
+    const account = await signUp("listada");
+    const findListed = async () =>
+      (await json<{ id: number; name: string; email: string; role: string; subscription: unknown }[]>(
+        await call(`/admin/users?q=${encodeURIComponent(account.email)}`, adminCookie),
+      )).find((user) => user.id === account.id);
+
+    expect(await findListed()).toMatchObject({ name: `${PREFIX} listada`, email: account.email, role: "assinante", subscription: null });
+
+    await subscribeAccount(url, account.cookie);
+    expect((await findListed())?.subscription).toEqual({ type: "Individual", isManager: true });
+  });
+
   it("o admin cria uma conta que já consegue entrar com a senha definida", async () => {
     const address = email("criada");
     const res = await call("/admin/users", adminCookie, {

@@ -75,6 +75,8 @@ export interface AdminUserItem {
   deletedAt: string | null;
   plays: number;
   lastPlayAt: string | null;
+  /** O plano ativo da conta (HU-26): o tipo ("Individual" ou "Família") e se ela é quem gerencia; null sem assinatura. */
+  subscription: { type: string; isManager: boolean } | null;
 }
 
 export interface RecentPlay {
