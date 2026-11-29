@@ -184,3 +184,20 @@ describe("admin role (HU-27)", () => {
     expect(sent[0]).toEqual({ method: "PATCH", url: expect.stringMatching(/\/api\/admin\/users\/7\/role$/), body: { role: "admin" } })
   })
 })
+
+describe("artist removal preview (HU-29)", () => {
+  afterEach(() => {
+    mock.restore()
+  })
+
+  it("asks the artist's removal route and returns the counts", async () => {
+    const urls: string[] = []
+    spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      urls.push(String(url))
+      return new Response(JSON.stringify({ albums: 1, musics: 3 }), { status: 200 })
+    })
+
+    expect(await adminApi.artistRemovalPreview(5)).toEqual({ albums: 1, musics: 3 })
+    expect(urls[0]).toEndWith("/api/admin/artists/5/removal")
+  })
+})
