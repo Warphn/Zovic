@@ -335,3 +335,13 @@ Forma de trabalho: o Claude Opus aplicou a skill `unslop` em modo polimento, aud
 | 3 | /unslop Verifique a interface inteira. Tenha em vista o estilo "cartoon" do logo. *(e, na conversa: o admin é que deve se adaptar ao resto)* | A auditoria e a direção "cartoon de vinil"; títulos em peso 500, sem rótulos em maiúsculas espaçadas e sem a saudação; o admin no padrão do app; a paleta curta das capas em [`album-cover.ts`](../../frontend/src/lib/album-cover.ts); gêneros neutros com o ponto de cor; ícones no lugar de emoji; e menos movimento sem propósito |
 
 O Carlos escolheu os grupos do polimento e que o admin se adaptasse ao resto. A IA escolheu as cores da paleta das capas (as do próprio app) e manter a animação da altura do painel de comentários, que exige reescrever o arrastar.
+
+### 29/11/2026: letra da música (HU-31)
+
+Forma de trabalho: o Claude Opus leu a issue #101, propôs o desenho e implementou a história inteira, da migração à tela, com os testes. O Carlos pediu a tarefa e revisou o resultado.
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | Veja nas issues qual feature fazer, só as atribuídas a mim e sem dependência. *(e, na conversa: pegar a #101 e começar pela HU-31)* | A tabela `lyrics` na [`V261129_120000__Adiciona_letras.sql`](../../db/migrations/V261129_120000__Adiciona_letras.sql), ligada pelo `musics.lyrics_id`; os casos de uso de [`music-lyrics.ts`](../../api/domain/use-cases/music-lyrics.ts), com testes; as rotas `GET /api/musics/:id/lyrics` e `PUT`/`DELETE /api/admin/musics/:id/lyrics`, com o teste de integração; o botão de letra na barra do player ([`track-lyrics-button.tsx`](../../frontend/src/components/track-lyrics-button.tsx)); e o campo de letra em **Editar música** |
+
+A IA escolheu manter o `lyrics_id` da V1 em vez de pôr a música na tabela de letras, responder 404 para a música sem letra (como o áudio faz) e mostrar a letra num diálogo, em vez de um painel como o dos comentários.
