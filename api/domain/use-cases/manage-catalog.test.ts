@@ -46,10 +46,22 @@ class InMemoryMusics extends InMemory<Music> implements MusicRepository {
     const found = await Promise.all(ids.map((id) => this.findById(id)));
     return found.filter((music) => music !== null);
   }
+
+  async findActiveByAlbum(albumId: number): Promise<Music[]> {
+    return [...this.items.values()].filter((music) => music.albumId === albumId && !music.deletedAt);
+  }
+
+  async findActiveByArtist(artistId: number): Promise<Music[]> {
+    return [...this.items.values()].filter((music) => music.artistIds.includes(artistId) && !music.deletedAt);
+  }
 }
 class InMemoryArtists extends InMemory<Artist> implements ArtistRepository {}
 class InMemoryGenres extends InMemory<Genre> implements GenreRepository {}
-class InMemoryAlbums extends InMemory<Album> implements AlbumRepository {}
+class InMemoryAlbums extends InMemory<Album> implements AlbumRepository {
+  async findActiveByArtist(artistId: number): Promise<Album[]> {
+    return [...this.items.values()].filter((album) => album.artistIds.includes(artistId) && !album.deletedAt);
+  }
+}
 
 /** Um MP3 mínimo para o domínio: só a tag ID3 do começo importa. */
 const MP3 = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00, 0x00]);
@@ -214,6 +226,18 @@ describe("ManageCatalog: álbuns", () => {
     expect(await rejection(catalog.updateAlbum(created.id, { year: 1980 }))).toEqual(new NotFoundError("Album not found"));
   });
 
+  it("remove as faixas junto com o álbum, e as músicas de outros álbuns ficam (HU-29)", async () => {
+    const first = await catalog.createMusic({ name: "Construção", duration: 258, artistIds: [1], albumId: 1 }, MP3);
+    const second = await catalog.createMusic({ name: "Cotidiano", duration: 170, artistIds: [1], albumId: 1 }, MP3);
+    const single = await catalog.createMusic({ name: "Apesar de Você", duration: 230, artistIds: [1] }, MP3);
+
+    await catalog.deleteAlbum(1);
+
+    expect(musics.items.get(first.id)?.deletedAt).toBeInstanceOf(Date);
+    expect(musics.items.get(second.id)?.deletedAt).toBeInstanceOf(Date);
+    expect(musics.items.get(single.id)?.deletedAt).toBeNull();
+  });
+
   it("recusa artista inexistente e ano fora do intervalo", async () => {
     expect(await rejection(catalog.createAlbum({ name: "X", artistIds: [99], year: 2000 }, PNG))).toBeInstanceOf(NotFoundError);
     expect(await rejection(catalog.createAlbum({ name: "X", artistIds: [1], year: 1899 }, PNG))).toBeInstanceOf(ValidationError);
@@ -312,6 +336,60 @@ describe("ManageCatalog: artistas", () => {
 
   it("recusa nome em branco", async () => {
     expect(await rejection(catalog.createArtist("   "))).toBeInstanceOf(ValidationError);
+  });
+});
+
+function isRemoved(musicId: number): boolean {
+  return musics.items.get(musicId)?.deletedAt instanceof Date;
+}
+
+// HU-29: o artista leva o que é só dele; o que divide com outro artista ativo fica
+describe("ManageCatalog: remoção do artista em cascata", () => {
+  it("remove os álbuns exclusivos com todas as faixas, e as músicas exclusivas", async () => {
+    const featInOwnAlbum = await catalog.createMusic({ name: "Cálice", duration: 240, artistIds: [1, 3], albumId: 1 }, MP3);
+    const single = await catalog.createMusic({ name: "Apesar de Você", duration: 230, artistIds: [1] }, MP3);
+
+    await catalog.deleteArtist(1);
+
+    expect(albums.items.get(1)?.deletedAt).toBeInstanceOf(Date);
+    expect(isRemoved(featInOwnAlbum.id)).toBe(true);
+    expect(isRemoved(single.id)).toBe(true);
+  });
+
+  it("mantém os álbuns e as músicas que ele divide com outro artista ativo", async () => {
+    const sharedAlbum = await catalog.createAlbum({ name: "Elis & Tom", artistIds: [1, 3], year: 1974 }, PNG);
+    const feat = await catalog.createMusic({ name: "Águas de Março", duration: 212, artistIds: [1, 3] }, MP3);
+
+    await catalog.deleteArtist(1);
+
+    expect(albums.items.get(sharedAlbum.id)?.deletedAt).toBeNull();
+    expect(isRemoved(feat.id)).toBe(false);
+  });
+
+  it("a prévia conta o que sai, sem remover nada", async () => {
+    await catalog.createMusic({ name: "Construção", duration: 258, artistIds: [1], albumId: 1 }, MP3);
+    await catalog.createMusic({ name: "Apesar de Você", duration: 230, artistIds: [1] }, MP3);
+    const feat = await catalog.createMusic({ name: "Águas de Março", duration: 212, artistIds: [1, 3] }, MP3);
+
+    expect(await catalog.previewArtistRemoval(1)).toEqual({ albums: 1, musics: 2 });
+    expect(albums.items.get(1)?.deletedAt).toBeNull();
+    expect(isRemoved(feat.id)).toBe(false);
+  });
+
+  it("a prévia de um artista inexistente ou removido dá 404", async () => {
+    await catalog.deleteArtist(2);
+
+    expect(await rejection(catalog.previewArtistRemoval(2))).toBeInstanceOf(NotFoundError);
+    expect(await rejection(catalog.previewArtistRemoval(99))).toBeInstanceOf(NotFoundError);
+  });
+
+  it("conta como exclusiva a música cujo outro artista já foi removido", async () => {
+    const feat = await catalog.createMusic({ name: "Atrás da Porta", duration: 200, artistIds: [1, 2] }, MP3);
+    await catalog.deleteArtist(2);
+
+    await catalog.deleteArtist(1);
+
+    expect(isRemoved(feat.id)).toBe(true);
   });
 });
 

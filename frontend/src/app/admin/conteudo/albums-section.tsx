@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { albumChanges, useChangeAlbumCover, useCreateAlbum, useRemoveAlbum, useUpdateAlbum } from "@/lib/api/admin"
 import type { Album, NamedItem } from "@/lib/api/catalog"
 import { apiErrorMessage } from "@/lib/api/client"
+import { albumRemovalWarning } from "@/lib/catalog-removal"
 import { MAX_COVER_BYTES } from "@/lib/cover-image"
 import { CoverField } from "./album-cover"
 import { ConfirmDialog } from "./confirm-dialog"
@@ -34,7 +35,7 @@ export function AlbumsSection({ albums, artists, error }: { albums: Album[] | nu
   return (
     <Section
       title="Álbuns"
-      description="Cada música fica em um álbum, ou em nenhum. Remover um álbum não remove as músicas dele."
+      description="Cada música fica em um álbum, ou em nenhum. Remover um álbum também remove as músicas dele."
       actions={
         <Button size="lg" onClick={() => setEditing({ album: null })}>
           Novo álbum
@@ -69,7 +70,8 @@ export function AlbumsSection({ albums, artists, error }: { albums: Album[] | nu
       </Dialog>
       <ConfirmDialog
         title={`Remover “${removing?.name}”?`}
-        description="O álbum some das listas. As músicas do álbum continuam no catálogo."
+        description="O álbum some das listas, da busca e das páginas dos artistas. Os registros ficam guardados, e o histórico mostra as faixas como indisponíveis."
+        warning={removing ? albumRemovalWarning(removing.musicCount) : null}
         confirmLabel="Remover álbum"
         open={removing !== null}
         onClose={() => setRemoving(null)}

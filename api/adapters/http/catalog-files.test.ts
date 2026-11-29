@@ -19,6 +19,8 @@ const musics: MusicRepository = {
   findById: async () =>
     Music.create({ id: MUSIC_ID, name: "Faixa", duration: 180, artistIds: [1], audioFile: "faixa.mp3" }),
   findByIds: async () => [],
+  findActiveByAlbum: async () => [],
+  findActiveByArtist: async () => [],
 };
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion

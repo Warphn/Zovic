@@ -60,6 +60,11 @@ function putCover(cookie: string, albumId: number, cover: Uint8Array) {
   return fetch(`${url}/api/admin/albums/${albumId}/cover`, { method: "PUT", headers: { Origin: ORIGIN, Cookie: cookie }, body: form });
 }
 
+/** Quantas músicas o banco tem, inclusive as removidas. */
+async function countMusics(): Promise<number> {
+  return Number((await pool.query<{ count: string }>("SELECT count(*) FROM musics")).rows[0]!.count);
+}
+
 /** Quantos arquivos o armazenamento de teste tem agora. */
 async function storedFiles(): Promise<number> {
   return (await readdir(audioDir)).length;
@@ -457,6 +462,41 @@ describe("cadastro de música com áudio e álbuns", () => {
     expect(await storedFiles()).toBe(before);
   });
 
+  it("HU-28, critério 2: sem título, responde 400, não cria a música nem grava arquivo", async () => {
+    const before = await storedFiles();
+    const musicsBefore = await countMusics();
+
+    for (const name of ["", "   "]) {
+      const res = await postMusic(adminCookie, { ...musicData(), name }, audioPart());
+      expect(res.status).toBe(400);
+    }
+    const withoutName = { duration: 180, artistIds: [artistId] };
+    expect((await postMusic(adminCookie, withoutName, audioPart())).status).toBe(400);
+
+    expect(await storedFiles()).toBe(before);
+    expect(await countMusics()).toBe(musicsBefore);
+  });
+
+  it("HU-28, critério 4: o ano corrigido do álbum aparece na ficha das músicas dele", async () => {
+    const album = await json<{ id: number }>(
+      await postAlbum(adminCookie, { name: `${PREFIX} ano errado`, artistIds: [artistId], year: 2009 }),
+    );
+    created.album.push(album.id);
+    const music = await json<{ id: number }>(
+      await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} faixa do ano`, albumId: album.id }, audioPart()),
+    );
+    created.musics.push(music.id);
+
+    expect((await call(`/admin/albums/${album.id}`, adminCookie, { method: "PATCH", body: { year: 2011 } })).status).toBe(200);
+
+    const musics = await json<{ id: number; album: { id: number; year: number } | null }[]>(
+      await call(`/musics?q=${encodeURIComponent(`${PREFIX} faixa do ano`)}`, userCookie),
+    );
+    expect(musics.find((listed) => listed.id === music.id)?.album).toMatchObject({ id: album.id, year: 2011 });
+    const albums = await json<{ id: number; year: number }[]>(await call("/albums", userCookie));
+    expect(albums.find((listed) => listed.id === album.id)?.year).toBe(2011);
+  });
+
   it("sem a parte data, responde 400 de validação", async () => {
     const res = await postMusic(adminCookie, undefined, audioPart());
     expect(res.status).toBe(400);
@@ -519,6 +559,63 @@ describe("cadastro de música com áudio e álbuns", () => {
     const listed = await json<{ id: number; musicCount: number }[]>(await call("/albums", userCookie));
 
     expect(listed.find((item) => item.id === album.id)?.musicCount).toBe(1);
+  });
+
+  it("HU-29, critério 4: álbum removido some com as faixas para quem navega pelo artista", async () => {
+    const album = await json<{ id: number }>(
+      await postAlbum(adminCookie, { name: `${PREFIX} removido com faixas`, artistIds: [artistId], year: 2015 }),
+    );
+    created.album.push(album.id);
+    const trackIds: number[] = [];
+    for (const name of ["abertura", "final"]) {
+      const music = await json<{ id: number }>(
+        await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} ${name}`, albumId: album.id }, audioPart()),
+      );
+      created.musics.push(music.id);
+      trackIds.push(music.id);
+    }
+
+    expect((await call(`/admin/albums/${album.id}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+
+    // A página do artista monta os álbuns e as músicas a partir destas duas listas
+    const albums = await json<{ id: number }[]>(await call("/albums", userCookie));
+    const musics = await json<{ id: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, userCookie));
+    expect(albums.some((listed) => listed.id === album.id)).toBe(false);
+    expect(musics.filter((listed) => trackIds.includes(listed.id))).toEqual([]);
+
+    const stored = await pool.query<{ deleted_at: Date | null }>(`SELECT deleted_at FROM musics WHERE id = ANY($1)`, [trackIds]);
+    expect(stored.rows.map((row) => row.deleted_at)).toEqual([expect.any(Date), expect.any(Date)]);
+  });
+
+  it("HU-29: a prévia avisa o que sai, e o artista removido leva só as músicas exclusivas", async () => {
+    const createTestArtist = async (name: string) => {
+      const artist = await json<{ id: number }>(
+        await call("/admin/artists", adminCookie, { method: "POST", body: { name: `${PREFIX} ${name} ${crypto.randomUUID().slice(0, 8)}` } }),
+      );
+      created.artist.push(artist.id);
+      return artist.id;
+    };
+    const soloist = await createTestArtist("solista");
+    const partner = await createTestArtist("parceiro");
+    const createMusic = async (name: string, artistIds: number[]) => {
+      const music = await json<{ id: number }>(await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} ${name}`, artistIds }, audioPart()));
+      created.musics.push(music.id);
+      return music.id;
+    };
+    const solo = await createMusic("solo", [soloist]);
+    const feat = await createMusic("feat", [soloist, partner]);
+
+    const preview = await call(`/admin/artists/${soloist}/removal`, adminCookie);
+    expect(preview.status).toBe(200);
+    expect(await json<{ albums: number; musics: number }>(preview)).toEqual({ albums: 0, musics: 1 });
+    expect((await call(`/admin/artists/${soloist}/removal`, userCookie)).status).toBe(403);
+
+    expect((await call(`/admin/artists/${soloist}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+    expect((await call(`/admin/artists/${soloist}/removal`, adminCookie)).status).toBe(404);
+
+    const listedIds = (await json<{ id: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, userCookie))).map((music) => music.id);
+    expect(listedIds).not.toContain(solo);
+    expect(listedIds).toContain(feat);
   });
 
   it("assinante não cadastra música nem álbum", async () => {
