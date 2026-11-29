@@ -139,7 +139,7 @@ afterAll(async () => {
 });
 
 describe("acesso ao painel", () => {
-  it("sem sessão responde 401 e assinante responde 403", async () => {
+  it("HU-30, critério 3: sem sessão responde 401 e assinante responde 403", async () => {
     expect((await call("/admin/stats", null)).status).toBe(401);
 
     const res = await call("/admin/stats", userCookie);
@@ -244,11 +244,37 @@ describe("catálogo e reproduções", () => {
     expect((await call(`/admin/musics/${musicId}`, userCookie, { method: "PATCH", body: { name: "Invadida" } })).status).toBe(403);
   });
 
-  it("reprodução entra nas estatísticas por música, por gênero e nas recentes do usuário", async () => {
+  it("HU-30, critério 1: o painel traz usuários, catálogo, reproduções por música e por gênero", async () => {
+    const res = await call("/admin/stats", adminCookie);
+    expect(res.status).toBe(200);
+    const stats = await json<{
+      users: { active: number };
+      catalog: { musics: number };
+      byContent: unknown[];
+      byGenre: { genreId: number }[];
+    }>(res);
+
+    expect(stats.users.active).toBeGreaterThan(0);
+    expect(stats.catalog.musics).toBeGreaterThan(0);
+    expect(Array.isArray(stats.byContent)).toBe(true);
+    // Todo gênero ativo aparece, mesmo sem reprodução
+    expect(stats.byGenre.some((genre) => genre.genreId === genreId)).toBe(true);
+  });
+
+  it("HU-30, critério 2: reprodução entra nas estatísticas por música, por gênero e nas recentes do usuário", async () => {
+    const playsOfMusic = async () =>
+      (await json<{ id: number; plays: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, adminCookie))).find(
+        (music) => music.id === musicId,
+      )?.plays;
+    const musicPlaysBefore = await playsOfMusic();
+
     const listener = await signUp("ouvinte");
     await subscribeAccount(url, listener.cookie);
     expect((await call(`/musics/${musicId}/plays`, listener.cookie, { method: "POST" })).status).toBe(204);
     expect((await call(`/musics/${musicId}/plays`, listener.cookie, { method: "POST" })).status).toBe(204);
+
+    // O ranking do painel só traz as 10 mais tocadas, então a contagem da música é conferida na lista do catálogo
+    expect(await playsOfMusic()).toBe((musicPlaysBefore ?? 0) + 2);
 
     const stats = await json<{
       byContent: { musicId: number; plays: number }[];
