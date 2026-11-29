@@ -521,6 +521,32 @@ describe("cadastro de música com áudio e álbuns", () => {
     expect(listed.find((item) => item.id === album.id)?.musicCount).toBe(1);
   });
 
+  it("HU-29, critério 4: álbum removido some com as faixas para quem navega pelo artista", async () => {
+    const album = await json<{ id: number }>(
+      await postAlbum(adminCookie, { name: `${PREFIX} removido com faixas`, artistIds: [artistId], year: 2015 }),
+    );
+    created.album.push(album.id);
+    const trackIds: number[] = [];
+    for (const name of ["abertura", "final"]) {
+      const music = await json<{ id: number }>(
+        await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} ${name}`, albumId: album.id }, audioPart()),
+      );
+      created.musics.push(music.id);
+      trackIds.push(music.id);
+    }
+
+    expect((await call(`/admin/albums/${album.id}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+
+    // A página do artista monta os álbuns e as músicas a partir destas duas listas
+    const albums = await json<{ id: number }[]>(await call("/albums", userCookie));
+    const musics = await json<{ id: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, userCookie));
+    expect(albums.some((listed) => listed.id === album.id)).toBe(false);
+    expect(musics.filter((listed) => trackIds.includes(listed.id))).toEqual([]);
+
+    const stored = await pool.query<{ deleted_at: Date | null }>(`SELECT deleted_at FROM musics WHERE id = ANY($1)`, [trackIds]);
+    expect(stored.rows.map((row) => row.deleted_at)).toEqual([expect.any(Date), expect.any(Date)]);
+  });
+
   it("assinante não cadastra música nem álbum", async () => {
     expect((await postMusic(userCookie, musicData(), audioPart())).status).toBe(403);
     const album = await postAlbum(userCookie, { name: "Invadido", artistIds: [artistId], year: 2000 });

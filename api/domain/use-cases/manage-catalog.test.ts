@@ -46,6 +46,10 @@ class InMemoryMusics extends InMemory<Music> implements MusicRepository {
     const found = await Promise.all(ids.map((id) => this.findById(id)));
     return found.filter((music) => music !== null);
   }
+
+  async findActiveByAlbum(albumId: number): Promise<Music[]> {
+    return [...this.items.values()].filter((music) => music.albumId === albumId && !music.deletedAt);
+  }
 }
 class InMemoryArtists extends InMemory<Artist> implements ArtistRepository {}
 class InMemoryGenres extends InMemory<Genre> implements GenreRepository {}
@@ -212,6 +216,18 @@ describe("ManageCatalog: álbuns", () => {
 
     await catalog.deleteAlbum(created.id);
     expect(await rejection(catalog.updateAlbum(created.id, { year: 1980 }))).toEqual(new NotFoundError("Album not found"));
+  });
+
+  it("remove as faixas junto com o álbum, e as músicas de outros álbuns ficam (HU-29)", async () => {
+    const first = await catalog.createMusic({ name: "Construção", duration: 258, artistIds: [1], albumId: 1 }, MP3);
+    const second = await catalog.createMusic({ name: "Cotidiano", duration: 170, artistIds: [1], albumId: 1 }, MP3);
+    const single = await catalog.createMusic({ name: "Apesar de Você", duration: 230, artistIds: [1] }, MP3);
+
+    await catalog.deleteAlbum(1);
+
+    expect(musics.items.get(first.id)?.deletedAt).toBeInstanceOf(Date);
+    expect(musics.items.get(second.id)?.deletedAt).toBeInstanceOf(Date);
+    expect(musics.items.get(single.id)?.deletedAt).toBeNull();
   });
 
   it("recusa artista inexistente e ano fora do intervalo", async () => {

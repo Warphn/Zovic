@@ -89,6 +89,14 @@ export class PostgresMusicRepository implements MusicRepository {
     const byId = new Map(rows.map((row) => [row.id, toMusic(row)]));
     return ids.flatMap((id) => byId.get(id) ?? []);
   }
+
+  async findActiveByAlbum(albumId: number): Promise<Music[]> {
+    const { rows } = await this.pool.query<{ music_id: number }>(
+      "SELECT music_id FROM album_music WHERE album_id = $1 ORDER BY track_number, music_id",
+      [albumId],
+    );
+    return this.findByIds(rows.map((row) => row.music_id));
+  }
 }
 
 /**

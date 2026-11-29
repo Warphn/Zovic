@@ -212,8 +212,16 @@ export class ManageCatalog {
     return toAlbumOutput(album);
   }
 
+  /**
+   * Remove o álbum e as faixas dele (HU-29). As faixas saem antes do álbum: se algo falhar no meio,
+   * o álbum continua ativo e repetir a remoção termina o que faltou.
+   */
   async deleteAlbum(id: number): Promise<void> {
     const album = await this.findAlbum(id);
+    for (const music of await this.musics.findActiveByAlbum(id)) {
+      music.delete();
+      await this.musics.save(music);
+    }
     album.delete();
     await this.albums.save(album);
   }

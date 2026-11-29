@@ -1909,7 +1909,8 @@ export const openApiDocument = {
       delete: {
         tags: ["Admin"],
         summary: "Remove um álbum",
-        description: "Soft delete: o álbum some das listas, e as músicas dele continuam no catálogo.",
+        description:
+          "Soft delete do álbum e das faixas dele (HU-29): as músicas do álbum também são removidas e somem do catálogo, da busca e das playlists. Os registros ficam no banco, com a data da remoção.",
         operationId: "deleteAlbum",
         security: [{ cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
