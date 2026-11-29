@@ -335,3 +335,10 @@ Forma de trabalho: o Claude Opus aplicou a skill `unslop` em modo polimento, aud
 | 3 | /unslop Verifique a interface inteira. Tenha em vista o estilo "cartoon" do logo. *(e, na conversa: o admin é que deve se adaptar ao resto)* | A auditoria e a direção "cartoon de vinil"; títulos em peso 500, sem rótulos em maiúsculas espaçadas e sem a saudação; o admin no padrão do app; a paleta curta das capas em [`album-cover.ts`](../../frontend/src/lib/album-cover.ts); gêneros neutros com o ponto de cor; ícones no lugar de emoji; e menos movimento sem propósito |
 
 O Carlos escolheu os grupos do polimento e que o admin se adaptasse ao resto. A IA escolheu as cores da paleta das capas (as do próprio app) e manter a animação da altura do painel de comentários, que exige reescrever o arrastar.
+
+### 20/11/2026: dump do banco e faixas de demonstração (#104)
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | Gerar com ffmpeg: eu crio umas 6 faixas curtas, de 30 a 60 segundos, a partir de acordes e ritmos sintéticos. Não têm problema de direito autoral e são leves | O gerador [`scripts/demo-audio.ts`](../../scripts/demo-audio.ts) e as 6 faixas em `db/dump/audio/`; o passo do seed [`demo-audio.ts`](../../api/prisma/seed/demo-audio.ts), que liga as faixas a 6 músicas do catálogo; o `bun db:audio` em [`scripts/db-audio.ts`](../../scripts/db-audio.ts), que o `bun start` roda depois do seed LOCAL; e a seção "Rodar a partir do dump" do [`README.md`](../../README.md) |
+
