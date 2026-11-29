@@ -10,7 +10,8 @@
     "admin:promote": "bun run --cwd api admin:promote",
     "db:member": "bun run --cwd api db:member",
     "db:connect": "bun scripts/db-connect.ts",
-    "db:dump": "mkdir -p db/dump && docker compose exec -T db sh -c 'pg_dump --no-owner --no-privileges -U \"$POSTGRES_USER\" \"$POSTGRES_DB\"' > db/dump/zovic.sql"
+    "db:dump": "mkdir -p db/dump && docker compose exec -T db sh -c 'pg_dump --no-owner --no-privileges -U \"$POSTGRES_USER\" \"$POSTGRES_DB\"' > db/dump/zovic.sql",
+    "db:audio": "bun scripts/db-audio.ts"
   },
   "devDependencies": {
     "@clack/prompts": "^1.8.1",

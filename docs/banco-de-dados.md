@@ -113,7 +113,8 @@ Os seeders `ALL` e `PROD` comparam pelo nome e **nunca apagam**: um item tirado 
 | Gêneros | `ALL` | Os gêneros do produto, com cor (`genres.ts`) |
 | Usuários | `LOCAL` | Usuários fictícios, alguns removidos. Todos entram com `nome.sobrenome@zovic.test` e a senha `zovic123`. A Úrsula Pires fica sem assinatura, como uma conta recém-cadastrada (`withoutPlan` em `users.ts`). |
 | Planos | `LOCAL` | Todo usuário em ao menos um plano, menos os marcados com `withoutPlan`, e todo plano com titular e dentro do limite do tipo (4 pessoas no Família, 1 no Individual). O seed para se uma conta marcada como sem plano estiver em algum. |
-| Catálogo | `LOCAL` | Artistas, álbuns (cada um com o ano) e músicas fictícios, com participações e um álbum em parceria (`catalog-data.ts`). As músicas do seed não têm arquivo de áudio, e os álbuns não têm capa. |
+| Catálogo | `LOCAL` | Artistas, álbuns (cada um com o ano) e músicas fictícios, com participações e um álbum em parceria (`catalog-data.ts`). Os álbuns não têm capa. |
+| Áudios de demonstração | `LOCAL` | Seis músicas (Pulso, Café na Varanda, Amplificador, Caderno de Rima, Sétima Menor e Aurora) ganham as faixas sintéticas de `db/dump/audio/`, com a duração do arquivo (`demo-audio.ts`). As outras músicas não têm áudio. O seed grava só o nome do arquivo: o `bun db:audio`, que o `bun start` roda depois do seed LOCAL, copia os MP3 para a API. |
 | Playlists | `LOCAL` | Playlists públicas e privadas, todas com admin |
 | Interações | `LOCAL` | Músicas salvas, avaliações, comentários e eventos. `musics.rating` recebe a média das avaliações ativas. A conta sem plano só tem cadastro e login, porque não acessa o catálogo. |
 | Admin padrão | `LOCAL` | `admin@zovic.test`, senha `admin`, sem plano. A senha é curta demais para o cadastro e só funciona porque o hash é gravado direto. |
@@ -166,7 +167,9 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < d
 
 O dump já tem o histórico do Flyway, então o `docker compose up flyway` seguinte não reaplica nada. O `down -v` apaga o banco local atual.
 
-O dump guarda o nome do arquivo de áudio de cada música, mas não o arquivo. Os áudios ficam no volume `audio` da API.
+O dump guarda o nome do arquivo de áudio de cada música, mas não o arquivo. Depois de restaurar, rode `bun db:audio` na raiz, com a API no ar, para copiar as faixas de demonstração para o volume `audio` dela. O passo a passo completo para quem vai avaliar o projeto está em [Rodar a partir do dump](../README.md#rodar-a-partir-do-dump).
+
+**Faixas de demonstração.** Os MP3 de `db/dump/audio/` são sintéticos e gerados por `bun scripts/demo-audio.ts`, que precisa do ffmpeg. O script sempre gera os mesmos arquivos. Se mudar a duração de uma faixa, atualize também `api/prisma/seed/demo-audio.ts`.
 
 ## Banco de produção
 
