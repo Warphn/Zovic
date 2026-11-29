@@ -95,9 +95,6 @@ export interface AlbumInput {
   year: number
 }
 
-/** The API's limit (api/domain/shared/audio.ts), repeated here only to warn before uploading. */
-export const MAX_AUDIO_BYTES = 20 * 1024 * 1024
-
 /** POST /api/admin/musics is multipart: the fields as JSON in "data" and the MP3 in "audio". */
 export function musicFormData({ audio, ...fields }: NewMusicInput): FormData {
   const form = new FormData()
