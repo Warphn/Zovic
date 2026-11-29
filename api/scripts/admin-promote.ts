@@ -4,7 +4,8 @@
  *   bun run admin:promote <email>            → torna o usuário admin
  *   bun run admin:promote <email> --revoke   → volta o usuário a assinante
  *
- * Nenhuma rota da API muda o papel, então este script é o caminho para promover alguém.
+ * Depois do primeiro admin, o painel faz o mesmo pelos botões da tela de usuários (HU-27). Este
+ * script continua sendo o jeito de criar o primeiro admin de um banco novo.
  * Ele usa o DATABASE_URL do .env: confira para qual banco aponta antes de rodar.
  * Não retira o último admin ativo, para a plataforma não ficar sem nenhum.
  * A mudança vale na próxima requisição: a sessão lê o papel do banco a cada chamada.

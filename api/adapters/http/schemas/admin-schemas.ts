@@ -19,6 +19,10 @@ export const createUserSchema = Joi.object({
   role: Joi.string().valid("admin", "assinante").default("assinante"),
 });
 
+export const changeRoleSchema = Joi.object({
+  role: Joi.string().valid("admin", "assinante").required(),
+});
+
 export const createMusicSchema = Joi.object({
   name: Joi.string().trim().min(1).max(Music.MAX_NAME_LENGTH).required(),
   duration: Joi.number().integer().positive().required(),

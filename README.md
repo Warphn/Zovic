@@ -135,7 +135,7 @@ Depois do seed LOCAL, toda conta de teste entra com o email `nome.sobrenome@zovi
 Um admin vê **Painel de admin** no menu da conta, que abre `/admin` com quatro abas:
 
 - **Visão geral:** usuários, reproduções, as 10 músicas mais tocadas e as reproduções por gênero.
-- **Usuários:** cria e remove contas e mostra as últimas 50 reproduções de cada uma.
+- **Usuários:** lista as contas com o papel e a assinatura (Individual ou Família, como gestor ou membro, ou "Sem plano"), cria e remove contas, dá e tira o papel de admin e mostra as últimas 50 reproduções de cada uma.
 - **Conteúdo:** cria, edita e remove músicas, álbuns e artistas.
   - **Música:** o cadastro pede o arquivo MP3 (até 20 MB), e a duração é lida do arquivo. Ela também tem álbum (opcional), gêneros e a marca de conteúdo explícito. As músicas do seed não têm áudio e aparecem como "sem áudio".
   - **Várias músicas:** **Nova música** aceita um MP3 ou vários de uma vez, como as faixas de um álbum. Artistas, gêneros e álbum valem para todas, e cada faixa tem o próprio nome e a marca de explícito. O nome vem do arquivo, sem o número da faixa (`01 - Coven.mp3` vira "Coven"), e pode ser editado. A ordem da lista, que o admin muda arrastando ou com as setas, é a ordem das faixas no álbum. As músicas vão uma por vez: se uma falhar, as anteriores ficam cadastradas, e as demais continuam na lista.
@@ -146,7 +146,9 @@ Um admin vê **Painel de admin** no menu da conta, que abre `/admin` com quatro 
 
 Na aba de comentários de uma música, o admin vê **Remover** no lugar de **Denunciar** nos comentários de outras pessoas. Remover pede um segundo clique, em **Confirmar remoção**.
 
-Para tornar outra conta admin, rode `bun admin:promote pessoa@exemplo.com` na raiz.
+Em **Usuários**, o botão **Tornar admin** dá o papel a outra conta, e **Remover admin** tira. A pessoa promovida vê o painel na próxima vez que abrir uma página, e a rebaixada perde o acesso na mesma hora. A plataforma nunca fica sem admin: tirar o papel do último admin, inclusive o próprio, é recusado com o motivo na tela.
+
+O primeiro admin de um banco novo sai do terminal: `bun admin:promote pessoa@exemplo.com`, na raiz.
 
 Depois do login, quem tem assinatura (ou é admin) cai na tela inicial, `/inicio`: as 10 músicas mais tocadas, as últimas ouvidas, as playlists da conta, os álbuns mais recentes e os gêneros. O álbum e o gênero abrem as páginas `/album/<id>` e `/genero/<id>`. O nome do artista, no cabeçalho do álbum e nas sugestões da busca, abre `/artista/<id>`, com os álbuns dele, do mais recente para o mais antigo, e as músicas que estão fora de álbum. Uma conta nova, sem histórico nem playlists, vê a parada e o convite para criar a primeira playlist.
 

@@ -1,0 +1,27 @@
+meta {
+  name: Tornar admin
+  type: http
+  seq: 20
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{userId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+body:json {
+  {
+    "role": "admin"
+  }
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

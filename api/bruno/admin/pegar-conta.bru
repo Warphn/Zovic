@@ -1,0 +1,22 @@
+meta {
+  name: Pegar uma conta de assinante
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/admin/users?q=bruno.andrade
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("userId", res.getBody()[0].id);
+}
+
+tests {
+  test("responde 200 com a conta do seed, que é assinante", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()[0].role).to.equal("assinante");
+  });
+}

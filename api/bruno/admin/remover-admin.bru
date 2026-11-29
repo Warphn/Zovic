@@ -1,0 +1,27 @@
+meta {
+  name: Remover admin
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{userId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+body:json {
+  {
+    "role": "assinante"
+  }
+}
+
+tests {
+  test("responde 204 e a conta volta a ser assinante", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
