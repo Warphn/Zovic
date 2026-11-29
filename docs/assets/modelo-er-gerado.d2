@@ -65,13 +65,19 @@ catalogo: "Catálogo" {
     id: "integer" {constraint: [primary_key]}
     name: "varchar(255)"
     duration: "integer"
-    lyrics_id: "integer"
+    lyrics_id: "integer" {constraint: [foreign_key]}
     streams: "integer"
     rating: "double"
     created_at: "timestamptz"
     deleted_at: "timestamptz"
     audio_file: "varchar(255)"
     is_explicit: "boolean"
+  }
+  lyrics: {
+    shape: sql_table
+    id: "integer" {constraint: [primary_key]}
+    content: "text"
+    created_at: "timestamptz"
   }
   album: {
     shape: sql_table
@@ -291,6 +297,10 @@ interacoes.music_user.music_id <-> catalogo.musics.id: {
 interacoes.music_user.user_id <-> contas.user.id: {
   source-arrowhead.shape: cf-many
   target-arrowhead.shape: cf-one-required
+}
+catalogo.musics.lyrics_id <-> catalogo.lyrics.id: {
+  source-arrowhead.shape: cf-one
+  target-arrowhead.shape: cf-one
 }
 contas.plan.type_id <-> contas.plan_type.id: {
   source-arrowhead.shape: cf-many
