@@ -60,6 +60,11 @@ function putCover(cookie: string, albumId: number, cover: Uint8Array) {
   return fetch(`${url}/api/admin/albums/${albumId}/cover`, { method: "PUT", headers: { Origin: ORIGIN, Cookie: cookie }, body: form });
 }
 
+/** Quantas músicas o banco tem, inclusive as removidas. */
+async function countMusics(): Promise<number> {
+  return Number((await pool.query<{ count: string }>("SELECT count(*) FROM musics")).rows[0]!.count);
+}
+
 /** Quantos arquivos o armazenamento de teste tem agora. */
 async function storedFiles(): Promise<number> {
   return (await readdir(audioDir)).length;
@@ -455,6 +460,41 @@ describe("cadastro de música com áudio e álbuns", () => {
     expect(res.status).toBe(400);
     expect(await json(res)).toMatchObject({ message: "Music must have an audio file" });
     expect(await storedFiles()).toBe(before);
+  });
+
+  it("HU-28, critério 2: sem título, responde 400, não cria a música nem grava arquivo", async () => {
+    const before = await storedFiles();
+    const musicsBefore = await countMusics();
+
+    for (const name of ["", "   "]) {
+      const res = await postMusic(adminCookie, { ...musicData(), name }, audioPart());
+      expect(res.status).toBe(400);
+    }
+    const withoutName = { duration: 180, artistIds: [artistId] };
+    expect((await postMusic(adminCookie, withoutName, audioPart())).status).toBe(400);
+
+    expect(await storedFiles()).toBe(before);
+    expect(await countMusics()).toBe(musicsBefore);
+  });
+
+  it("HU-28, critério 4: o ano corrigido do álbum aparece na ficha das músicas dele", async () => {
+    const album = await json<{ id: number }>(
+      await postAlbum(adminCookie, { name: `${PREFIX} ano errado`, artistIds: [artistId], year: 2009 }),
+    );
+    created.album.push(album.id);
+    const music = await json<{ id: number }>(
+      await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} faixa do ano`, albumId: album.id }, audioPart()),
+    );
+    created.musics.push(music.id);
+
+    expect((await call(`/admin/albums/${album.id}`, adminCookie, { method: "PATCH", body: { year: 2011 } })).status).toBe(200);
+
+    const musics = await json<{ id: number; album: { id: number; year: number } | null }[]>(
+      await call(`/musics?q=${encodeURIComponent(`${PREFIX} faixa do ano`)}`, userCookie),
+    );
+    expect(musics.find((listed) => listed.id === music.id)?.album).toMatchObject({ id: album.id, year: 2011 });
+    const albums = await json<{ id: number; year: number }[]>(await call("/albums", userCookie));
+    expect(albums.find((listed) => listed.id === album.id)?.year).toBe(2011);
   });
 
   it("sem a parte data, responde 400 de validação", async () => {
