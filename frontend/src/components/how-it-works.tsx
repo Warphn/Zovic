@@ -4,12 +4,12 @@ const STEPS = [
     description: "Nome, e-mail, senha e data de nascimento. Em um minuto você está dentro.",
   },
   {
-    title: "Busque e aperte o play",
-    description: "Encontre uma faixa, um artista ou um gênero e comece a ouvir na hora.",
+    title: "Escolha um plano",
+    description: "Individual, ou Família para até 4 pessoas. Quem assina convida o resto da casa por link.",
   },
   {
-    title: "Guarde o que é seu",
-    description: "Junte as faixas numa playlist, escolha a cor do encarte e arraste na ordem que quiser.",
+    title: "Aperte o play",
+    description: "A tela inicial já traz o que tocar. Quanto mais você ouve e curte, melhores ficam as sugestões.",
   },
 ];
 
@@ -21,7 +21,7 @@ export default function HowItWorks() {
           Como funciona
         </span>
         <h2 className="mb-16 max-w-2xl text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-6xl">
-          Do cadastro à sua primeira playlist
+          Do cadastro à primeira faixa
         </h2>
 
         <ol className="grid gap-10 md:grid-cols-3 md:gap-8">

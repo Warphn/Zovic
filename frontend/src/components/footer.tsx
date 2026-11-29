@@ -10,7 +10,7 @@ export default function Footer() {
             Zovic
           </Link>
           <p className="mt-2 max-w-xs text-sm text-paper/60">
-            Streaming de música com busca, fila e playlists que têm a sua cara
+            Streaming de música para ouvir, guardar e dividir com quem mora com você
           </p>
         </div>
 

@@ -25,15 +25,15 @@ export default function HeroPreview({ className }: { className?: string }) {
         className
       )}
     >
-      {/* The cat peeks over the preview, its paws on the top edge */}
+      {/* The cat at its record player, sitting on the preview's top edge */}
       <Image
-        src="/illustrations/cat-peeking.png"
+        src="/illustrations/cat-turntable.png"
         alt=""
         aria-hidden="true"
-        width={1008}
-        height={509}
+        width={986}
+        height={901}
         priority
-        className="pointer-events-none absolute right-8 bottom-full h-20 w-auto translate-y-[30%] select-none sm:h-24"
+        className="pointer-events-none absolute right-6 bottom-full h-32 w-auto translate-y-[22%] select-none sm:h-44"
       />
 
       {/* Sleeve and title */}

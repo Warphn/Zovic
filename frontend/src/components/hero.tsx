@@ -12,10 +12,10 @@ export default function Hero() {
     <section className="mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-12 px-6 pt-24 pb-16 md:grid-cols-[1fr_1.1fr] md:gap-16 md:px-8 md:pt-16 md:pb-0">
       <div>
         <h1 className="text-5xl leading-[1.02] font-medium tracking-[-0.03em] sm:text-6xl lg:text-7xl">
-          Ouça agora, guarde do seu jeito
+          Música que entende o que você ouve
         </h1>
         <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground sm:text-xl">
-          Busque faixas, artistas e álbuns, toque sem sair da página e monte playlists com capa, cor e ordem que são só suas
+          Busque e toque na hora, receba sugestões pelo que você ouve e curte, comente o trecho exato de uma faixa e divida playlists e o plano com até 4 pessoas
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <Link href="/playlist" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}>
@@ -32,7 +32,8 @@ export default function Hero() {
         </div>
       </div>
 
-      <HeroPreview />
+      {/* Room above the preview for the cat that sits on its edge */}
+      <HeroPreview className="mt-28 sm:mt-36 md:mt-0" />
     </section>
   );
 }

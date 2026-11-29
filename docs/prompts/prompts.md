@@ -343,3 +343,12 @@ O Carlos escolheu os grupos do polimento e que o admin se adaptasse ao resto. A 
 | 1 | Gerar com ffmpeg: eu crio umas 6 faixas curtas, de 30 a 60 segundos, a partir de acordes e ritmos sintéticos. Não têm problema de direito autoral e são leves | O gerador [`scripts/demo-audio.ts`](../../scripts/demo-audio.ts) e as 6 faixas em `db/dump/audio/`; o passo do seed [`demo-audio.ts`](../../api/prisma/seed/demo-audio.ts), que liga as faixas a 6 músicas do catálogo; o `bun db:audio` em [`scripts/db-audio.ts`](../../scripts/db-audio.ts), que o `bun start` roda depois do seed LOCAL; e a seção "Rodar a partir do dump" do [`README.md`](../../README.md) |
 | 2 | Me ajude a criar mais músicas: retire as que aparecem como indisponíveis e aumente a quantidade de músicas disponíveis. | O gerador passa a ler o catálogo do seed e cria uma faixa de cerca de 30 segundos para cada uma das 63 músicas, no estilo do gênero do álbum, com o manifesto `db/dump/audio/faixas.json`; o seed liga todas as faixas e para se alguma música ficar sem áudio |
 
+### 29/11/2026: proposta de valor da landing
+
+Forma de trabalho: o Claude Opus aplicou a skill `unslop` em modo polimento, comparou a landing com as funcionalidades fechadas no board e conferiu a página no navegador, no desktop e no celular. O Carlos aprovou a direção antes da edição.
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | /unslop A proposta de valor discutida na LP não é mais completa frente a tudo que o site oferece. Atualize. Melhore tb o visual. Quero gerar novas imagens para usar na LP, preferencialmente seguindo o tema de gato. Sugira prompts para isso, vou gerar com o ChatGPT. | O título "Música que entende o que você ouve"; a seção Recursos em três blocos (Ouvir, Guardar e descobrir, Juntos), com as prévias em código de [`landing-previews.tsx`](../../frontend/src/components/landing-previews.tsx); os passos de "Como funciona" com a escolha do plano; o fim das "notas de 1 a 5", que o site não tem; e os prompts das ilustrações do gato para o ChatGPT |
+
+O Carlos aprovou a direção e o uso das ilustrações atuais enquanto as novas não chegam. A IA escolheu deixar de fora da landing a letra sincronizada (HU-32) e os comentários na capa (HU-37 e HU-38), que ainda estão abertos.
