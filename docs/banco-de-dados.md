@@ -24,6 +24,7 @@ Os comandos `bun run` rodam em `api/`, e os `docker compose` na raiz. Todos prec
 | `bun run db:seed` | Apaga o banco local e insere os dados de teste |
 | `bun run db:seed --env=prod` | Insere só os dados reais, sem apagar nada |
 | `docker compose exec db psql -U zovic -d zovic` | Abre o `psql` no banco local |
+| `bun db:dump` (na raiz) | Grava o banco local em `db/dump/zovic.sql` (veja [Dump](#dump)) |
 | `docker compose down -v` | Apaga o banco local. O próximo `bun start` o recria e reaplica todas as migrations. |
 
 ## Migrations (Flyway)
@@ -138,6 +139,34 @@ docker compose exec db psql -U zovic -d zovic
 No `psql`, `\dt` lista as tabelas, `\d musics` mostra a estrutura de uma tabela e `\q` sai.
 
 Numa interface gráfica (DBeaver, DataGrip, PhpStorm ou TablePlus), conecte em `localhost:5432`, banco `zovic`, usuário `zovic` e senha `zovic`, os valores do `.env`. No PhpStorm, se as tabelas não aparecerem, abra **Properties → Schemas** na conexão e marque `public`.
+
+## Dump
+
+O `db/dump/zovic.sql` é o banco local inteiro em SQL: o schema depois da última migration e os dados do seed LOCAL. É o banco entregue à disciplina (#104), e serve para subir o Zovic sem rodar o seed.
+
+**Gerar de novo**, depois de uma migration nova ou de uma mudança no seed, na raiz:
+
+```bash
+docker compose up flyway
+bun run --cwd api db:seed
+bun db:dump
+```
+
+O seed apaga o banco local antes, para o dump sair só com os dados de teste, sem o que você criou testando.
+
+O `db:dump` roda o `pg_dump` dentro do container `db`, com `--no-owner` e `--no-privileges`, para o arquivo subir em qualquer usuário do Postgres. Ele lê o usuário e o banco do próprio container, então o comando não tem senha.
+
+**Restaurar** num banco local vazio, na raiz:
+
+```bash
+docker compose down -v
+docker compose up -d db
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/dump/zovic.sql
+```
+
+O dump já tem o histórico do Flyway, então o `docker compose up flyway` seguinte não reaplica nada. O `down -v` apaga o banco local atual.
+
+O dump guarda o nome do arquivo de áudio de cada música, mas não o arquivo. Os áudios ficam no volume `audio` da API.
 
 ## Banco de produção
 

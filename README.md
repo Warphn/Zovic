@@ -65,6 +65,7 @@ Em produção, o site fica em https://zovic.com.br e a API em https://api.zovic.
 | `bun start` | Sobe o ambiente de desenvolvimento (veja [Dia a dia](#dia-a-dia)) |
 | `bun stop` | Para todos os containers. Os dados do banco continuam salvos. |
 | `bun admin:promote <email>` | Torna um usuário admin. Com `--revoke`, volta a ser assinante. Grava no banco do `.env`. |
+| `bun db:dump` | Grava o banco local em `db/dump/zovic.sql` (veja [Dump](docs/banco-de-dados.md#dump)) |
 | `bun db:connect` | Abre o acesso ao banco de produção em `localhost:15432` (veja [Banco de produção](docs/banco-de-dados.md#banco-de-produção)) |
 | `bun server` | Opera o servidor de produção. Só faz sentido no servidor (veja [Servidor de produção](docs/servidor.md)). |
 | `bun db:member` | Cria e remove os usuários da equipe no banco de produção. Também só roda no servidor. |

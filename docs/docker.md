@@ -28,7 +28,7 @@ Três volumes guardam dados entre uma subida e outra: `pgdata`, com o banco, `au
 
 Os containers e o banco de desenvolvimento ficam no projeto `zovic-dev`, definido pelo `COMPOSE_PROJECT_NAME` do `.env`. Sem essa variável, o Compose usa o nome da pasta, e um clone numa pasta `Zovic` cairia no mesmo projeto do servidor de produção (`~/zovic`), com os mesmos containers e o mesmo banco. Isso só importa na máquina que também roda o servidor. Um `.env` antigo, sem a variável, continua funcionando como antes.
 
-Migrations, Prisma e como acessar o banco estão em [Banco de dados](banco-de-dados.md).
+Migrations, Prisma, como acessar o banco e o dump (`bun db:dump`) estão em [Banco de dados](banco-de-dados.md).
 
 ## Produção
 
