@@ -6,6 +6,7 @@ import {
   CircleAlert,
   Flag,
   Headphones,
+  MicVocal,
   Pencil,
   SkipBack,
   SkipForward,
@@ -159,6 +160,7 @@ export const FolderMinusIcon = withParentHover(AnimatedFolderMinus, "FolderMinus
 export const CommentIcon = withParentHover(AnimatedMessageSquare, "CommentIcon")
 // A music already listened to (HU-15)
 export const HeadphonesIcon = staticLucide(Headphones)
+export const LyricsIcon = staticLucide(MicVocal)
 // Dislike: the thumb nods down
 export const ThumbsDownIcon = withParentHover(
   motionLucide(ThumbsDown, { y: [0, 2, 0], rotate: [0, -12, 0], transition: { duration: 0.4 } }, "AnimatedThumbsDown"),

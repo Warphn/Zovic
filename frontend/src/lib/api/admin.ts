@@ -139,6 +139,21 @@ export function musicChanges(music: CatalogMusic, input: MusicInput, activeArtis
   return changes
 }
 
+/** The same limit as the API (api/domain/shared/lyrics.ts). */
+export const MAX_LYRICS_LENGTH = 20_000
+
+export type LyricsChange = { kind: "set"; text: string } | { kind: "remove" }
+
+/**
+ * What saving the lyrics field does (HU-31): an emptied field takes the lyrics away, a new text
+ * replaces them, and an untouched one (spaces aside) sends nothing.
+ */
+export function lyricsChange(currentText: string | null, fieldText: string): LyricsChange | null {
+  const text = fieldText.trim()
+  if (text === (currentText ?? "")) return null
+  return text === "" ? { kind: "remove" } : { kind: "set", text }
+}
+
 /** Only what the admin changed in the album, for the same reasons as `musicChanges`. */
 export function albumChanges(album: Album, input: AlbumInput, activeArtistIds: number[]): Partial<AlbumInput> {
   const changes: Partial<AlbumInput> = {}
@@ -162,6 +177,8 @@ export const adminApi = {
   createMusic: (input: NewMusicInput) => request<unknown>("/admin/musics", { method: "POST", body: musicFormData(input) }),
   updateMusic: (id: number, input: Partial<MusicInput>) => request<unknown>(`/admin/musics/${id}`, json("PATCH", input)),
   removeMusic: (id: number) => request<void>(`/admin/musics/${id}`, { method: "DELETE" }),
+  setMusicLyrics: (id: number, text: string) => request<unknown>(`/admin/musics/${id}/lyrics`, json("PUT", { text })),
+  removeMusicLyrics: (id: number) => request<void>(`/admin/musics/${id}/lyrics`, { method: "DELETE" }),
   createAlbum: (input: AlbumInput, cover: File) =>
     request<{ id: number }>("/admin/albums", { method: "POST", body: albumFormData(input, cover) }),
   changeAlbumCover: (id: number, cover: File) => {
@@ -273,6 +290,16 @@ export function useUpdateMusic() {
   const invalidate = useInvalidate("catalog")
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: Partial<MusicInput> }) => adminApi.updateMusic(id, input),
+    onSuccess: invalidate,
+  })
+}
+
+/** Applies a `lyricsChange` to the music's lyrics. */
+export function useChangeMusicLyrics() {
+  const invalidate = useInvalidate("catalog")
+  return useMutation({
+    mutationFn: ({ id, change }: { id: number; change: LyricsChange }) =>
+      change.kind === "set" ? adminApi.setMusicLyrics(id, change.text) : adminApi.removeMusicLyrics(id),
     onSuccess: invalidate,
   })
 }

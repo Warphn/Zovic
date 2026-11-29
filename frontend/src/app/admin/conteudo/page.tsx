@@ -7,8 +7,26 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { albumsOfArtists, musicChanges, useAdminMusics, useRemoveMusic, useUpdateMusic } from "@/lib/api/admin"
-import { type Album, type CatalogMusic, type Genre, type NamedItem, useAlbums, useArtists, useGenres } from "@/lib/api/catalog"
+import {
+  albumsOfArtists,
+  lyricsChange,
+  MAX_LYRICS_LENGTH,
+  musicChanges,
+  useAdminMusics,
+  useChangeMusicLyrics,
+  useRemoveMusic,
+  useUpdateMusic,
+} from "@/lib/api/admin"
+import {
+  type Album,
+  type CatalogMusic,
+  type Genre,
+  type NamedItem,
+  useAlbums,
+  useArtists,
+  useGenres,
+  useMusicLyrics,
+} from "@/lib/api/catalog"
 import { apiErrorMessage } from "@/lib/api/client"
 import { formatDuration } from "@/lib/format-duration"
 import { cn } from "@/lib/utils"
@@ -229,6 +247,10 @@ function MusicForm({
   const [error, setError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
   const updateMusic = useUpdateMusic()
+  const changeLyrics = useChangeMusicLyrics()
+  const { data: lyrics, isPending: isLoadingLyrics, isError: hasLyricsError } = useMusicLyrics(music.id)
+  // null until the admin types, so the field shows the lyrics once they arrive
+  const [lyricsText, setLyricsText] = React.useState<string | null>(null)
 
   // The album must have one of the music's artists: unchecking its artist takes the album out too
   const changeArtists = (nextArtistIds: number[]) => {
@@ -245,6 +267,8 @@ function MusicForm({
       const input = { name: name.trim(), duration: music.duration, artistIds, genreIds, albumId, isExplicit }
       const changes = musicChanges(music, input, artists.map((artist) => artist.id))
       if (Object.keys(changes).length > 0) await updateMusic.mutateAsync({ id: music.id, input: changes })
+      const lyricsUpdate = lyricsText === null ? null : lyricsChange(lyrics?.text ?? null, lyricsText)
+      if (lyricsUpdate) await changeLyrics.mutateAsync({ id: music.id, change: lyricsUpdate })
       onClose()
     } catch (err) {
       setError(apiErrorMessage(err))
@@ -269,6 +293,20 @@ function MusicForm({
         </span>
         <Switch checked={isExplicit} onCheckedChange={setIsExplicit} aria-labelledby="music-explicit-label" />
       </div>
+      <Field label="Letra" id="music-lyrics">
+        <textarea
+          id="music-lyrics"
+          rows={6}
+          maxLength={MAX_LYRICS_LENGTH}
+          // Without the current lyrics, saving could take away lyrics the admin never saw
+          disabled={isLoadingLyrics || hasLyricsError}
+          placeholder={isLoadingLyrics ? "Carregando a letra…" : "Sem letra. Deixe vazio para a música ficar sem letra."}
+          value={lyricsText ?? lyrics?.text ?? ""}
+          onChange={(e) => setLyricsText(e.target.value)}
+          className="w-full rounded-md border border-input bg-surface/90 px-3 py-2 text-sm text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-foreground/10 disabled:cursor-not-allowed disabled:opacity-50"
+        />
+      </Field>
+      {hasLyricsError && <Notice>Não foi possível carregar a letra; ela fica como está.</Notice>}
       {error && <Notice>{error}</Notice>}
       <DialogFooter>
         <Button type="button" variant="ghost" size="lg" onClick={onClose}>

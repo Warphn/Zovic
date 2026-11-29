@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { queryString, request } from "./client"
+import { ApiError, queryString, request } from "./client"
 import type { SearchMusic } from "./search"
 
 // The catalog every signed-in user reads: /api/musics, /api/artists, /api/genres, plus recording
@@ -44,6 +44,20 @@ export interface CatalogMusic extends SearchMusic {
   deletedAt: string | null
 }
 
+export interface Lyrics {
+  text: string
+}
+
+/** The music's lyrics (HU-31), or null when it has none: the API answers 404, and the screen says so. */
+async function musicLyrics(musicId: number, signal?: AbortSignal): Promise<Lyrics | null> {
+  try {
+    return await request<Lyrics>(`/musics/${musicId}/lyrics`, { signal })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
+}
+
 export const catalogApi = {
   /** Active musics; for an admin, the removed ones too. `q` filters by music or artist name. */
   musics: (q?: string, signal?: AbortSignal) =>
@@ -55,6 +69,7 @@ export const catalogApi = {
   recordPlay: (musicId: number) => request<void>(`/musics/${musicId}/plays`, { method: "POST" }),
   /** API path of the music's MP3, for the player's <audio> (load it through `apiUrl`). Subscribers only. */
   musicAudioPath: (musicId: number) => `/api/musics/${musicId}/audio`,
+  musicLyrics,
 }
 
 export const catalogKeys = {
@@ -63,6 +78,7 @@ export const catalogKeys = {
   artists: () => [...catalogKeys.all, "artists"] as const,
   genres: () => [...catalogKeys.all, "genres"] as const,
   albums: () => [...catalogKeys.all, "albums"] as const,
+  lyrics: (musicId: number) => [...catalogKeys.all, "lyrics", musicId] as const,
 }
 
 /** Lets a caller hold a query back, e.g. until it knows the viewer may read the catalog. */
@@ -90,4 +106,13 @@ export function useAlbums({ enabled }: CatalogQueryOptions = {}) {
 
 export function useGenres() {
   return useQuery({ queryKey: catalogKeys.genres(), queryFn: ({ signal }) => catalogApi.genres(signal) })
+}
+
+/** Lyrics of one music; `data` is null when it has none. Read only while someone looks at them. */
+export function useMusicLyrics(musicId: number, { enabled }: CatalogQueryOptions = {}) {
+  return useQuery({
+    queryKey: catalogKeys.lyrics(musicId),
+    queryFn: ({ signal }) => catalogApi.musicLyrics(musicId, signal),
+    enabled,
+  })
 }

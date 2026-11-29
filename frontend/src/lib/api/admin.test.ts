@@ -4,6 +4,7 @@ import {
   albumChanges,
   albumFormData,
   albumsOfArtists,
+  lyricsChange,
   type MusicInput,
   musicChanges,
   musicFormData,
@@ -164,5 +165,21 @@ describe("comment moderation (HU-23 and HU-39)", () => {
 
     expect(sent[0]?.method).toBe("DELETE")
     expect(sent[0]?.url).toEndWith("/api/admin/comments/42")
+  })
+})
+
+describe("lyricsChange", () => {
+  it("sends nothing when the field keeps the lyrics, spaces aside", () => {
+    expect(lyricsChange("Primeira linha", "  Primeira linha\n")).toBeNull()
+    expect(lyricsChange(null, "   ")).toBeNull()
+  })
+
+  it("sets the new text", () => {
+    expect(lyricsChange(null, " Nova letra ")).toEqual({ kind: "set", text: "Nova letra" })
+    expect(lyricsChange("Antiga", "Nova")).toEqual({ kind: "set", text: "Nova" })
+  })
+
+  it("removes the lyrics when the field is emptied", () => {
+    expect(lyricsChange("Antiga", "  ")).toEqual({ kind: "remove" })
   })
 })

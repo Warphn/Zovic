@@ -114,6 +114,9 @@ export const FolderMinusIcon = svg(<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2
 export const HeadphonesIcon = svg(
   <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
 )
+export const LyricsIcon = svg(
+  <path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5M18 2a4 4 0 1 1-2.4 7.2L14.8 8.4A4 4 0 0 1 18 2z" />
+)
 export const ThumbsDownIcon = svg(
   <>
     <path d="M17 14V2" />

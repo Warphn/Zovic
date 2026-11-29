@@ -9,6 +9,7 @@ import { TrackCommentsButton } from "@/components/comments/track-comments-button
 import { PauseIcon, PlayIcon, QueueIcon, SkipBackIcon, SkipForwardIcon, VolumeIcon } from "@/components/icons"
 import { TrackDislikeButton } from "@/components/track-dislike-button"
 import { TrackLikeButton } from "@/components/track-like-button"
+import { TrackLyricsButton } from "@/components/track-lyrics-button"
 import { apiUrl } from "@/lib/api/client"
 import { playPlaylist, selectTrackAt, togglePlayback, usePlayback } from "@/lib/playback-store"
 import { seekTo, setVolume, toggleMute, useAudioPlayer } from "@/lib/audio-player"
@@ -228,6 +229,7 @@ export function PlaybackBar({
             <TrackLikeButton trackId={track.id} />
             <TrackDislikeButton trackId={track.id} />
             <TrackCommentsButton track={track} />
+            <TrackLyricsButton track={track} />
             <AddToPlaylistMenu
               musicId={Number(track.id)}
               title={track.title}
