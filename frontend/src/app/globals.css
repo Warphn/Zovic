@@ -110,6 +110,8 @@
   --animate-record: record 6s linear infinite;
   /* Level bars of the playing track: a slow rise and fall, never a bounce */
   --animate-level: level 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+  /* Strong ease-out for things entering or responding to a press: starts fast, settles long */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   /* The login cat: a few held poses, like a hand-drawn cartoon */
   --animate-wobble: wobble 1.2s steps(1, end) infinite;
 
