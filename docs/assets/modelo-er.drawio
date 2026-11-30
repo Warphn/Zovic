@@ -2505,7 +2505,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="der-rel10" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="denuncia" vertex="1">
-          <mxGeometry height="64" width="120" x="574" y="724" as="geometry" />
+          <mxGeometry height="64" width="120" x="574" y="712" as="geometry" />
         </mxCell>
         <mxCell id="der-e73" edge="1" parent="1" source="der-ent4" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="der-rel10" value="(0,n)">
           <mxGeometry relative="1" x="-0.55" as="geometry">
@@ -2518,13 +2518,13 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="der-a55" parent="1" style="ellipse;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" value="motivo" vertex="1">
-          <mxGeometry height="12" width="12" x="546" y="766" as="geometry" />
+          <mxGeometry height="12" width="12" x="500" y="750" as="geometry" />
         </mxCell>
         <mxCell id="der-e75" edge="1" parent="1" source="der-rel10" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="der-a55" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="der-a56" parent="1" style="ellipse;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" value="criado_em" vertex="1">
-          <mxGeometry height="12" width="12" x="586" y="782" as="geometry" />
+          <mxGeometry height="12" width="12" x="540" y="776" as="geometry" />
         </mxCell>
         <mxCell id="der-e76" edge="1" parent="1" source="der-rel10" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="der-a56" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -2656,6 +2656,36 @@
           <mxGeometry relative="1" x="-0.55" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="zv-der-curte" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="curte" vertex="1">
+          <mxGeometry x="746" y="825" width="120" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-der-curte-a" parent="1" style="ellipse;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" value="criado_em" vertex="1">
+          <mxGeometry x="876" y="851" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-der-curte-e1" edge="1" parent="1" source="der-ent4" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="zv-der-curte" value="(0,n)">
+          <mxGeometry relative="1" x="-0.55" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-der-curte-e2" edge="1" parent="1" source="der-ent7" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="zv-der-curte" value="(0,n)">
+          <mxGeometry relative="1" x="-0.55" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-der-curte-e3" edge="1" parent="1" source="zv-der-curte" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="zv-der-curte-a" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-der-nao-curte" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="não curte" vertex="1">
+          <mxGeometry x="946" y="442" width="120" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-der-nao-curte-a" parent="1" style="ellipse;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" value="criado_em" vertex="1">
+          <mxGeometry x="1076" y="468" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-der-nao-curte-e1" edge="1" parent="1" source="der-ent4" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="zv-der-nao-curte" value="(0,n)">
+          <mxGeometry relative="1" x="-0.55" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-der-nao-curte-e2" edge="1" parent="1" source="der-ent6" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="zv-der-nao-curte" value="(0,n)">
+          <mxGeometry relative="1" x="-0.55" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-der-nao-curte-e3" edge="1" parent="1" source="zv-der-nao-curte" style="endArrow=none;html=1;rounded=0;fontSize=12;labelBackgroundColor=#ffffff;" target="zv-der-nao-curte-a" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -4682,6 +4712,78 @@
         </mxCell>
         <mxCell id="8JBuTd_sTchdDNq5TANX-480" edge="1" parent="1" source="8JBuTd_sTchdDNq5TANX-438" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;html=1;startArrow=block;startFill=1;endArrow=none;endFill=0;" target="8JBuTd_sTchdDNq5TANX-431" value="">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-comment-likes" parent="1" style="shape=table;startSize=32;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="comment_likes" vertex="1">
+          <mxGeometry x="1410" y="925" width="250" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-comment-likes-r0" parent="zv-comment-likes" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;" value="" vertex="1">
+          <mxGeometry y="32" width="250" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-comment-likes-r0-k" parent="zv-comment-likes-r0" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;html=1;fontSize=11;" value="PK, FK" vertex="1">
+          <mxGeometry width="56" height="26" as="geometry"><mxRectangle width="56" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-comment-likes-r0-c" parent="zv-comment-likes-r0" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;html=1;fontStyle=1;" value="comment_id" vertex="1">
+          <mxGeometry x="56" width="194" height="26" as="geometry"><mxRectangle width="194" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-comment-likes-r1" parent="zv-comment-likes" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;" value="" vertex="1">
+          <mxGeometry y="58" width="250" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-comment-likes-r1-k" parent="zv-comment-likes-r1" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;html=1;fontSize=11;" value="PK, FK" vertex="1">
+          <mxGeometry width="56" height="26" as="geometry"><mxRectangle width="56" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-comment-likes-r1-c" parent="zv-comment-likes-r1" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;html=1;fontStyle=1;" value="user_id" vertex="1">
+          <mxGeometry x="56" width="194" height="26" as="geometry"><mxRectangle width="194" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-comment-likes-r2" parent="zv-comment-likes" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;" value="" vertex="1">
+          <mxGeometry y="84" width="250" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-comment-likes-r2-k" parent="zv-comment-likes-r2" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;html=1;fontSize=11;" value="" vertex="1">
+          <mxGeometry width="56" height="26" as="geometry"><mxRectangle width="56" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-comment-likes-r2-c" parent="zv-comment-likes-r2" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;html=1;" value="created_at" vertex="1">
+          <mxGeometry x="56" width="194" height="26" as="geometry"><mxRectangle width="194" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-music-dislikes" parent="1" style="shape=table;startSize=32;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="music_dislikes" vertex="1">
+          <mxGeometry x="1410" y="1045" width="250" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r0" parent="zv-music-dislikes" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;" value="" vertex="1">
+          <mxGeometry y="32" width="250" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r0-k" parent="zv-music-dislikes-r0" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;html=1;fontSize=11;" value="PK, FK" vertex="1">
+          <mxGeometry width="56" height="26" as="geometry"><mxRectangle width="56" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r0-c" parent="zv-music-dislikes-r0" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;html=1;fontStyle=1;" value="user_id" vertex="1">
+          <mxGeometry x="56" width="194" height="26" as="geometry"><mxRectangle width="194" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r1" parent="zv-music-dislikes" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;" value="" vertex="1">
+          <mxGeometry y="58" width="250" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r1-k" parent="zv-music-dislikes-r1" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;html=1;fontSize=11;" value="PK, FK" vertex="1">
+          <mxGeometry width="56" height="26" as="geometry"><mxRectangle width="56" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r1-c" parent="zv-music-dislikes-r1" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;html=1;fontStyle=1;" value="music_id" vertex="1">
+          <mxGeometry x="56" width="194" height="26" as="geometry"><mxRectangle width="194" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r2" parent="zv-music-dislikes" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;" value="" vertex="1">
+          <mxGeometry y="84" width="250" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r2-k" parent="zv-music-dislikes-r2" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;html=1;fontSize=11;" value="" vertex="1">
+          <mxGeometry width="56" height="26" as="geometry"><mxRectangle width="56" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-music-dislikes-r2-c" parent="zv-music-dislikes-r2" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;html=1;" value="created_at" vertex="1">
+          <mxGeometry x="56" width="194" height="26" as="geometry"><mxRectangle width="194" height="26" as="alternateBounds" /></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-e-comment-likes-comment" edge="1" parent="1" source="8JBuTd_sTchdDNq5TANX-251" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;html=1;startArrow=block;startFill=1;endArrow=none;endFill=0;" target="zv-comment-likes-r0" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-e-comment-likes-user" edge="1" parent="1" source="8JBuTd_sTchdDNq5TANX-72" style="fontSize=11;labelBackgroundColor=#ffffff;html=1;rounded=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startArrow=block;startFill=1;endArrow=none;endFill=0;" target="zv-comment-likes-r1" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1025" y="996" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-e-music-dislikes-user" edge="1" parent="1" source="8JBuTd_sTchdDNq5TANX-72" style="fontSize=11;labelBackgroundColor=#ffffff;html=1;rounded=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startArrow=block;startFill=1;endArrow=none;endFill=0;" target="zv-music-dislikes-r0" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1025" y="1090" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="zv-e-music-dislikes-music" edge="1" parent="1" source="8JBuTd_sTchdDNq5TANX-334" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;html=1;startArrow=block;startFill=1;endArrow=none;endFill=0;" target="zv-music-dislikes-r1" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
