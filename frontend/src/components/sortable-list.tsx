@@ -17,6 +17,8 @@ interface SortableListProps {
   children: React.ReactNode
 }
 
+const ID_SEPARATOR = "|"
+
 // Vertical drag-to-reorder list on top of react-grid-layout (one column, no resize).
 // Buttons inside rows stay clickable (a row-wide button marked data-row-action still drags),
 // and the click that ends a drag is swallowed so
@@ -33,11 +35,12 @@ export function SortableList({
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true })
   const draggedRef = React.useRef(false)
 
+  // ids is rebuilt every render; the layout changes only when its content does
+  const idsKey = ids.join(ID_SEPARATOR)
   const layout = React.useMemo(
-    () => ids.map((i, y) => ({ i, x: 0, y, w: 1, h: 1 })),
-    // ids is rebuilt every render; its content is what matters
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [ids.join("|")]
+    () =>
+      (idsKey === "" ? [] : idsKey.split(ID_SEPARATOR)).map((id, row) => ({ i: id, x: 0, y: row, w: 1, h: 1 })),
+    [idsKey]
   )
 
   return (

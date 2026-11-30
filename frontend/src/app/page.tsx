@@ -24,7 +24,7 @@ export default function Home() {
   }, [session, router]);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="lofi relative min-h-screen overflow-x-clip bg-background">
       <Header />
       <main className="flex flex-1 flex-col">
         <Hero />
