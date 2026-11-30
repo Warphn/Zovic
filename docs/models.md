@@ -263,10 +263,11 @@ Leituras prontas para a tela, que cruzam várias tabelas sem passar pelas entida
 | `PlayHistory` | `play-history.ts` | O histórico de reprodução da conta, a marca de música ouvida (`music_listened`, HU-15) e a lista das já ouvidas. Quem decide se a música conta como ouvida (mais de 30 segundos) é o caso de uso `MarkMusicListened`. |
 | `RecommendationSource` | `recommendation-source.ts` | Os dados da recomendação por conteúdo (HU-25): as músicas que a conta ouviu e curtiu, as candidatas ainda não ouvidas e as mais tocadas. As duas listas deixam de fora as músicas com dislike da conta. Quem monta o perfil, pontua e ordena é o caso de uso `RecommendMusics`. |
 | `MusicDislikes` | `music-dislikes.ts` | Os dislikes de cada conta (HU-20): lista, grava e tira. Quem tira o like junto com o dislike, e o dislike junto com o like, são os casos de uso `DislikeMusic` e `LikeMusic`. |
+| `CommentLikes` | `comment-likes.ts` | As curtidas de comentários (HU-37): grava e tira, sem erro se a curtida já existe ou não existe. Quem decide se a pessoa pode curtir (maior de idade, comentário ativo e de outra pessoa) são os casos de uso `LikeComment` e `UnlikeComment`. |
 | `AdminQueries` | `admin-queries.ts` | Os números do painel e as reproduções recentes de um usuário |
 | `UserAccounts` | `admin-queries.ts` | Cria e remove contas e conta os admins ativos, para o painel de admin |
 
-As implementações ficam em `api/adapters/db/` (`postgres-search-query.ts`, `postgres-playlist-musics.ts`, `postgres-play-history.ts`, `postgres-recommendation-source.ts`, `postgres-music-dislikes.ts` e `postgres-admin-queries.ts`). A `UserAccounts` é a exceção: ela fica em `api/adapters/auth/better-auth-user-accounts.ts`, porque cria as contas pelo Better Auth.
+As implementações ficam em `api/adapters/db/` (`postgres-search-query.ts`, `postgres-playlist-musics.ts`, `postgres-play-history.ts`, `postgres-recommendation-source.ts`, `postgres-music-dislikes.ts`, `postgres-comment-likes.ts` e `postgres-admin-queries.ts`). A `UserAccounts` é a exceção: ela fica em `api/adapters/auth/better-auth-user-accounts.ts`, porque cria as contas pelo Better Auth.
 
 ## Criando uma entidade nova
 
