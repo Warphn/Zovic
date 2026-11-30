@@ -44,9 +44,9 @@ export function formatPlanPrice(value: number): string {
   return price.format(value)
 }
 
-/** "1 pessoa", "Até 4 pessoas". */
-export function describePlanSize(plan: PlanType): string {
-  return plan.userAmount === 1 ? "1 pessoa" : `Até ${plan.userAmount} pessoas`
+/** What each person pays when the plan is full: the family plan split by its 4 people. */
+export function pricePerPerson(plan: PlanType): number {
+  return plan.price / plan.userAmount
 }
 
 export function planType(id: PlanTypeId): PlanType {
