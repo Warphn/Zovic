@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 // player, the "for you" list and a comment pinned to a moment of the track. Sample data only.
 
 const previewFrame =
-  "rounded-xl border border-ink/10 bg-surface p-5 shadow-[0_1px_2px_rgba(23,21,18,0.06),0_16px_32px_-20px_rgba(23,21,18,0.35)]"
+  "rounded-xl border border-ink/15 bg-surface p-5 shadow-[2px_3px_0_rgba(23,21,18,0.18)]"
 
 export function QueuePreview({ className }: { className?: string }) {
   const [previous, playing, ...next] = DEFAULT_TRACKS

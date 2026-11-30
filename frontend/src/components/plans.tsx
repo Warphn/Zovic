@@ -15,7 +15,7 @@ export default function Plans() {
           <div>
             <span className="mb-4 block font-mono text-xs text-muted-foreground">Planos</span>
             <h2 className="max-w-2xl text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-6xl">
-              Sozinho ou com a família
+              <span className="label-tape">Sozinho ou com a família</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
               Os dois planos dão acesso a todo o catálogo. Dá para cancelar quando quiser.
@@ -28,7 +28,7 @@ export default function Plans() {
             aria-hidden="true"
             width={1637}
             height={855}
-            className="pointer-events-none h-auto w-full max-w-sm select-none md:w-96"
+            className="sticker pointer-events-none h-auto w-full max-w-sm -rotate-3 select-none md:w-96"
           />
         </div>
 

@@ -14,11 +14,11 @@ export default function CallToAction() {
           aria-hidden="true"
           width={1262}
           height={840}
-          className="pointer-events-none h-auto w-56 select-none md:w-72"
+          className="sticker pointer-events-none h-auto w-56 rotate-6 select-none md:w-72"
         />
         <div className="max-w-xl">
           <h2 className="text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-5xl">
-            A próxima faixa já está na fila
+            <span className="label-tape">A próxima faixa já está na fila</span>
           </h2>
           <p className="mt-5 text-lg text-muted-foreground">Crie sua conta e comece pela música que não sai da sua cabeça</p>
         </div>

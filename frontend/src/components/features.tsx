@@ -46,6 +46,7 @@ const AREAS: FeatureArea[] = [
       "Histórico para voltar ao que tocou ontem",
     ],
     preview: <ForYouPreview />,
+    illustration: { src: "/illustrations/cat-hero.png", width: 1178, height: 1022 },
   },
   {
     id: "juntos",
@@ -69,7 +70,7 @@ export default function Features() {
       <div className="mx-auto max-w-6xl px-6 py-24 md:px-8 md:py-32">
         <span className="mb-4 block font-mono text-xs text-muted-foreground">Recursos</span>
         <h2 className="max-w-3xl text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-6xl">
-          Ouvir, guardar e dividir num lugar só
+          <span className="label-tape">Ouvir, guardar e dividir num lugar só</span>
         </h2>
 
         <div className="mt-16 md:mt-24">
@@ -115,10 +116,18 @@ export default function Features() {
                     aria-hidden="true"
                     width={area.illustration.width}
                     height={area.illustration.height}
-                    className="pointer-events-none absolute top-0 right-6 z-10 h-24 w-auto translate-y-[12%] select-none sm:h-28"
+                    className={cn(
+                      "sticker pointer-events-none absolute top-0 z-10 h-24 w-auto translate-y-[12%] select-none sm:h-28",
+                      // The cat sits on the card's outer corner, away from the text column
+                      index % 2 === 0 ? "right-6 rotate-6" : "left-6 -rotate-3"
+                    )}
                   />
                 )}
-                {area.preview}
+                {/* Each screen is a photocopy taped to the page, leaning the other way from the last */}
+                <div className={cn("relative", index % 2 === 0 ? "rotate-2" : "-rotate-2")}>
+                  <span aria-hidden="true" className={cn("tape -top-3", index % 2 === 0 ? "left-6 -rotate-3" : "right-1/3 rotate-4")} />
+                  {area.preview}
+                </div>
               </div>
             </article>
           ))}
