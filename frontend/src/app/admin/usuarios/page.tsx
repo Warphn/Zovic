@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
+import { History, ShieldMinus, ShieldPlus, UserX } from "lucide-react"
 import { Field, Loading, Notice, Section } from "@/components/admin/panel"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Tooltip } from "@/components/ui/tooltip"
+import { changeRoleLabel, groupAccounts, unavailableActions } from "@/lib/admin-user-actions"
 import {
   type AdminUser,
   type NewUser,
@@ -18,6 +20,7 @@ import {
 import { apiErrorMessage } from "@/lib/api/client"
 import { useSession } from "@/lib/auth/client"
 import { formatDateTime } from "@/lib/format-date-time"
+import { cn } from "@/lib/utils"
 
 const EMPTY_USER: NewUser = { name: "", email: "", password: "", birthdate: "", role: "assinante" }
 
@@ -39,6 +42,7 @@ export default function AdminUsersPage() {
   }, [search])
 
   const selfId = Number(session?.user.id)
+  const groups = groupAccounts(users.data ?? [])
 
   return (
     <Section
@@ -67,74 +71,22 @@ export default function AdminUsersPage() {
           <p className="text-sm text-muted-foreground">Nenhuma conta encontrada.</p>
         ) : (
           <div className="-mx-2 overflow-x-auto">
+            {/* One table for the three sections, so the columns line up across them */}
             <table className="w-full min-w-[52rem] text-sm">
-              <thead>
-                <tr className="text-left text-xs text-muted-foreground">
-                  <th className="px-2 py-2 font-medium">Conta</th>
-                  <th className="px-2 py-2 font-medium">Papel</th>
-                  <th className="px-2 py-2 font-medium">Assinatura</th>
-                  <th className="px-2 py-2 text-right font-medium">Reproduções</th>
-                  <th className="px-2 py-2 font-medium">Última reprodução</th>
-                  <th className="px-2 py-2 font-medium">Criada em</th>
-                  <th className="px-2 py-2">
-                    <span className="sr-only">Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.data?.map((user) => (
-                  <tr key={user.id} className="border-t border-border/70 align-middle">
-                    <td className="px-2 py-2.5">
-                      <div className={user.deletedAt ? "font-medium text-muted-foreground line-through" : "font-medium"}>
-                        {user.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground">{user.email ?? "sem login"}</div>
-                    </td>
-                    <td className="px-2 py-2.5">
-                      <div className="flex flex-wrap gap-1">
-                        <Badge variant={user.role === "admin" ? "default" : "secondary"} className="text-[10px]">
-                          {user.role === "admin" ? "Admin" : "Assinante"}
-                        </Badge>
-                        {user.deletedAt && (
-                          <Badge variant="destructive" className="text-[10px]">
-                            Removida
-                          </Badge>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-2 py-2.5">
-                      {user.subscription ? (
-                        <>
-                          <div>{user.subscription.type}</div>
-                          <div className="text-xs text-muted-foreground">{user.subscription.isManager ? "Gestor" : "Membro"}</div>
-                        </>
-                      ) : (
-                        <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
-                      )}
-                    </td>
-                    <td className="px-2 py-2.5 text-right tabular-nums">{user.plays.toLocaleString("pt-BR")}</td>
-                    <td className="px-2 py-2.5 text-muted-foreground">{user.lastPlayAt ? formatDateTime(user.lastPlayAt) : "—"}</td>
-                    <td className="px-2 py-2.5 text-muted-foreground">{formatDateTime(user.createdAt)}</td>
-                    <td className="px-2 py-2.5">
-                      <div className="flex justify-end gap-1.5">
-                        <Button variant="outline" onClick={() => setPlaysOf(user)}>
-                          Reproduções
-                        </Button>
-                        {!user.deletedAt && (
-                          <Button variant="outline" onClick={() => setChangingRoleOf(user)}>
-                            {user.role === "admin" ? "Remover admin" : "Tornar admin"}
-                          </Button>
-                        )}
-                        {!user.deletedAt && user.id !== selfId && (
-                          <Button variant="destructive" onClick={() => setRemoving(user)}>
-                            Remover
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+              {ACCOUNT_SECTIONS.map((section, index) => (
+                <AccountSection
+                  key={section.key}
+                  title={section.title}
+                  emptyText={section.emptyText}
+                  className={section.className}
+                  isFirst={index === 0}
+                  accounts={groups[section.key]}
+                  selfId={selfId}
+                  onShowPlays={setPlaysOf}
+                  onChangeRole={setChangingRoleOf}
+                  onRemove={setRemoving}
+                />
+              ))}
             </table>
           </div>
         )}
@@ -168,6 +120,177 @@ export default function AdminUsersPage() {
       />
       <RecentPlaysDialog user={playsOf} onClose={() => setPlaysOf(null)} />
     </Section>
+  )
+}
+
+/** Columns of the accounts table: account, subscription, plays, last play, created at and the 3 actions. */
+const ACCOUNT_COLUMNS = 8
+
+/** The table's sections, top to bottom. Admins get a warm background, so they stand apart from subscribers. */
+const ACCOUNT_SECTIONS = [
+  { key: "admins", title: "Admins", emptyText: "Nenhum admin encontrado.", className: "bg-primary/[0.07]" },
+  { key: "subscribers", title: "Assinantes", emptyText: "Nenhum assinante encontrado.", className: undefined },
+  { key: "removed", title: "Removidas", emptyText: "Nenhuma conta removida.", className: "text-muted-foreground" },
+] as const
+
+/** One section of the table: a header row with the count, then the accounts, or a line saying there are none. */
+function AccountSection({
+  title,
+  emptyText,
+  className,
+  isFirst,
+  accounts,
+  selfId,
+  onShowPlays,
+  onChangeRole,
+  onRemove,
+}: {
+  title: string
+  emptyText: string
+  className: string | undefined
+  /** The sections after the first start with a wide gap: tbody takes no margin, so the title row pads it. */
+  isFirst: boolean
+  accounts: AdminUser[]
+  selfId: number
+  onShowPlays: (account: AdminUser) => void
+  onChangeRole: (account: AdminUser) => void
+  onRemove: (account: AdminUser) => void
+}) {
+  return (
+    <tbody className={className}>
+      <tr>
+        <th
+          colSpan={ACCOUNT_COLUMNS}
+          scope="colgroup"
+          className={cn("px-2 pb-1 text-left text-lg font-semibold text-foreground", isFirst ? "pt-4" : "pt-14")}
+        >
+          {title} <span className="text-sm font-normal text-muted-foreground">· {accounts.length.toLocaleString("pt-BR")}</span>
+        </th>
+      </tr>
+      {/* The column names again in each section, so each one reads on its own */}
+      <tr className="text-left text-xs text-foreground">
+        <th scope="col" className="px-2 py-2 font-semibold">Conta</th>
+        <th scope="col" className="px-2 py-2 font-semibold">Assinatura</th>
+        <th scope="col" className="px-2 py-2 text-right font-semibold">Reproduções</th>
+        <th scope="col" className="px-2 py-2 font-semibold">Última reprodução</th>
+        <th scope="col" className="px-2 py-2 font-semibold">Criada em</th>
+        {/* One column per action, so each button stays at the same spot on every row */}
+        <th scope="col" className="w-px px-1 py-2">
+          <span className="sr-only">Reproduções da conta</span>
+        </th>
+        <th scope="col" className="w-px px-1 py-2">
+          <span className="sr-only">Papel de admin</span>
+        </th>
+        <th scope="col" className="w-px py-2 pr-2 pl-1">
+          <span className="sr-only">Remover conta</span>
+        </th>
+      </tr>
+      {accounts.length === 0 ? (
+        <tr className="border-t border-border/70">
+          <td colSpan={ACCOUNT_COLUMNS} className="px-2 py-3 text-sm text-muted-foreground">
+            {emptyText}
+          </td>
+        </tr>
+      ) : (
+        accounts.map((account) => (
+          <AccountTableRow
+            key={account.id}
+            account={account}
+            selfId={selfId}
+            onShowPlays={onShowPlays}
+            onChangeRole={onChangeRole}
+            onRemove={onRemove}
+          />
+        ))
+      )}
+    </tbody>
+  )
+}
+
+function AccountTableRow({
+  account,
+  selfId,
+  onShowPlays,
+  onChangeRole,
+  onRemove,
+}: {
+  account: AdminUser
+  selfId: number
+  onShowPlays: (account: AdminUser) => void
+  onChangeRole: (account: AdminUser) => void
+  onRemove: (account: AdminUser) => void
+}) {
+  const unavailable = unavailableActions(account, selfId)
+  return (
+    <tr className="border-t border-border/70 align-middle">
+      <td className="px-2 py-2.5">
+        <div className={account.deletedAt ? "font-medium line-through" : "font-medium"}>{account.name}</div>
+        <div className="text-xs text-muted-foreground">{account.email ?? "sem login"}</div>
+      </td>
+      <td className="px-2 py-2.5">
+        {account.subscription ? (
+          <>
+            <div>{account.subscription.type}</div>
+            <div className="text-xs text-muted-foreground">{account.subscription.isManager ? "Gestor" : "Membro"}</div>
+          </>
+        ) : (
+          <span className="whitespace-nowrap text-muted-foreground">Sem plano</span>
+        )}
+      </td>
+      <td className="px-2 py-2.5 text-right tabular-nums">{account.plays.toLocaleString("pt-BR")}</td>
+      <td className="px-2 py-2.5 text-muted-foreground">{account.lastPlayAt ? formatDateTime(account.lastPlayAt) : "—"}</td>
+      <td className="px-2 py-2.5 text-muted-foreground">{formatDateTime(account.createdAt)}</td>
+      <td className="px-1 py-2.5">
+        <ActionButton label="Reproduções" unavailableReason={null} onClick={() => onShowPlays(account)}>
+          <History />
+        </ActionButton>
+      </td>
+      <td className="px-1 py-2.5">
+        <ActionButton label={changeRoleLabel(account)} unavailableReason={unavailable.changeRole} onClick={() => onChangeRole(account)}>
+          {account.role === "admin" ? <ShieldMinus /> : <ShieldPlus />}
+        </ActionButton>
+      </td>
+      <td className="py-2.5 pr-2 pl-1">
+        <ActionButton label="Remover" unavailableReason={unavailable.remove} isDestructive onClick={() => onRemove(account)}>
+          <UserX />
+        </ActionButton>
+      </td>
+    </tr>
+  )
+}
+
+/**
+ * An icon button whose tooltip says what it does. When the action does not apply to the account it
+ * stays in place, off, and the tooltip says why. It uses aria-disabled instead of disabled: a
+ * disabled button gets no hover nor focus, and the tooltip would never show.
+ */
+function ActionButton({
+  label,
+  unavailableReason,
+  isDestructive = false,
+  onClick,
+  children,
+}: {
+  label: string
+  unavailableReason: string | null
+  isDestructive?: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  const isUnavailable = unavailableReason !== null
+  return (
+    <Tooltip label={unavailableReason ?? label}>
+      <Button
+        variant={isDestructive ? "destructive" : "outline"}
+        size="icon-lg"
+        aria-label={isUnavailable ? `${label}: ${unavailableReason}` : label}
+        aria-disabled={isUnavailable || undefined}
+        className={isUnavailable ? "cursor-not-allowed opacity-40" : undefined}
+        onClick={isUnavailable ? undefined : onClick}
+      >
+        {children}
+      </Button>
+    </Tooltip>
   )
 }
 
