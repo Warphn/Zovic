@@ -335,3 +335,14 @@ Forma de trabalho: o Claude Opus aplicou a skill `unslop` em modo polimento, aud
 | 3 | /unslop Verifique a interface inteira. Tenha em vista o estilo "cartoon" do logo. *(e, na conversa: o admin é que deve se adaptar ao resto)* | A auditoria e a direção "cartoon de vinil"; títulos em peso 500, sem rótulos em maiúsculas espaçadas e sem a saudação; o admin no padrão do app; a paleta curta das capas em [`album-cover.ts`](../../frontend/src/lib/album-cover.ts); gêneros neutros com o ponto de cor; ícones no lugar de emoji; e menos movimento sem propósito |
 
 O Carlos escolheu os grupos do polimento e que o admin se adaptasse ao resto. A IA escolheu as cores da paleta das capas (as do próprio app) e manter a animação da altura do painel de comentários, que exige reescrever o arrastar.
+
+### 29/11/2026: curtida de comentário e adesivos na capa (#142, HU-37 e HU-38)
+
+Forma de trabalho: o Claude Opus trouxe a branch da HU-37 para o `main`, resolveu os conflitos com a moderação e o dislike, implementou a HU-38 com testes e rodou as verificações. O Victor definiu as regras na issue e revisou o resultado.
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | Vamos implementar o HU-37 e 38 | O mapa da implementação: o rebase da HU-37 com a migração renumerada, a escolha dos comentários na API e o acompanhamento da reprodução no front, com um teste por critério |
+| 2 | Manda bala | A migração renumerada para [`V261129_090000`](../../db/migrations/V261129_090000__Adiciona_curtida_de_comentario.sql), que colidia com a do dislike; a regra dos trechos em [`cover-comments.ts`](../../api/domain/shared/cover-comments.ts) e o caso de uso [`list-cover-comments.ts`](../../api/domain/use-cases/list-cover-comments.ts), com testes; a rota `GET /musics/:musicId/comments/cover`, com teste de integração; e, no front, [`lib/cover-comments.ts`](../../frontend/src/lib/cover-comments.ts), os adesivos em [`cover-comment-stickers.tsx`](../../frontend/src/components/cover-comment-stickers.tsx), as marcas na [`playback-bar.tsx`](../../frontend/src/components/playback-bar.tsx) e o botão de esconder no `/player` |
+
+O Victor escolheu os adesivos na capa e as regras da issue. A IA escolheu mandar da API o fim do trecho de cada adesivo (`leavesAt`), para o front não repetir a regra dos 26 segundos, e esconder também as marcas da barra quando os comentários na capa estão desligados.
