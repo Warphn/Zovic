@@ -1,6 +1,6 @@
 # Modelo Entidade-Relacionamento
 
-O modelo de dados do Zovic. A fonte da verdade são as migrations em `db/migrations/`, e este documento acompanha a última delas (`V261117_200000__Adiciona_curtida_de_comentario.sql`).
+O modelo de dados do Zovic. A fonte da verdade são as migrations em `db/migrations/`, e este documento acompanha a última delas (`V261129_090000__Adiciona_curtida_de_comentario.sql`).
 
 ### Diagrama gerado do banco
 
