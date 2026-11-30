@@ -8,7 +8,9 @@ const PENDING_SECTION_KEY = "zovic_pending_section"
 
 /** Smooth-scrolls to a landing section by id without putting a #hash in the URL. */
 export function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+  // An explicit "smooth" ignores the CSS reduced-motion rule, so the check is made here too
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" })
 }
 
 interface SectionLinkProps extends Omit<React.ComponentProps<typeof Link>, "href"> {
