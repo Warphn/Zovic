@@ -21,45 +21,22 @@ interface AuthShellProps {
   /** Drawn in place of `title`, which stays as its alternative text. */
   titleImage?: TitleImage
   description: string
-  /** What the cat says in a balloon beside the form; without it, no balloon. */
+  /** What the cat says on a strip of label tape beside it; without it, no strip. */
   catSays?: string
   footer: React.ReactNode
   children: React.ReactNode
 }
 
-// Comic-strip look, like the illustration: an ink outline and a hard shadow with no blur. The
-// balloon's shadow is a drop-shadow filter, so it follows its tail too
-const COMIC_BORDER = "border-2 border-ink"
-const COMIC_PANEL_SHADOW = "shadow-[4px_4px_0_var(--color-ink)]"
-const COMIC_BALLOON_SHADOW = "drop-shadow-[3px_3px_0_var(--color-ink)]"
-
-// The cat at the turntable in a comic panel beside the form, saying `catSays` (if any) in a
-// speech balloon; both wobble between a few held poses, unless the visitor asked for less motion.
-// Decorative: the form says what the page is for
+// The cat at the turntable cut out as a sticker over a patch of halftone, as on the landing, saying
+// `catSays` (if any) on a strip of label tape. Both wobble between a few held poses, unless the
+// visitor asked for less motion. Decorative: the form says what the page is for
 function AuthIllustration({ catSays }: { catSays?: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "relative hidden w-full max-w-md rounded-3xl bg-primary p-10 md:block lg:p-12",
-        COMIC_BORDER,
-        COMIC_PANEL_SHADOW
-      )}
-    >
+    <div aria-hidden="true" className="relative hidden w-full max-w-md md:block">
+      <div className="halftone absolute inset-6 opacity-50 [mask-image:radial-gradient(closest-side,#000_40%,transparent)]" />
       {catSays && (
-        <p
-          className={cn(
-            // Near the panel's top right corner, a little in toward the cat's head, above the turntable
-            "absolute top-9 right-12 z-10 max-w-[12rem] rounded-2xl bg-surface px-4 py-2.5 text-base leading-snug font-semibold tracking-[-0.01em]",
-            // Wobbles with the cat, from its tail's corner
-            "origin-bottom-left motion-safe:animate-wobble",
-            COMIC_BORDER,
-            COMIC_BALLOON_SHADOW
-          )}
-        >
-          {catSays}
-          {/* The balloon's tail, pointing down at the cat */}
-          <span className="absolute -bottom-[9px] left-6 size-4 rotate-45 border-r-2 border-b-2 border-ink bg-surface" />
+        <p className="absolute top-4 right-4 z-10 origin-bottom-left text-xl font-medium motion-safe:animate-wobble">
+          <span className="label-tape inline-block -rotate-3">{catSays}</span>
         </p>
       )}
       <Image
@@ -68,18 +45,19 @@ function AuthIllustration({ catSays }: { catSays?: string }) {
         width={986}
         height={901}
         priority
-        sizes="(min-width: 768px) 24rem, 0px"
-        className="pointer-events-none h-auto w-full origin-bottom select-none motion-safe:animate-wobble"
+        sizes="(min-width: 768px) 28rem, 0px"
+        className="sticker pointer-events-none relative h-auto w-full origin-bottom select-none motion-safe:animate-wobble"
       />
     </div>
   )
 }
 
-// Page frame shared by /entrar and /cadastro: the form and the illustration in two equal halves, each
-// centered in its own, so the pair sits in the middle of the page; on a phone, just the form
+// Page frame shared by /entrar and /cadastro, in the landing's collage: the drawn title, the form
+// on a sheet of paper taped to the page, and the cat beside it. The two halves are each centered
+// in their own, so the pair sits in the middle of the page; on a phone, just the form
 export function AuthShell({ title, titleImage, description, catSays, footer, children }: AuthShellProps) {
   return (
-    <div className="flex-1 bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-foreground">
+    <div className="lofi flex flex-1 flex-col bg-background font-sans text-foreground selection:bg-primary/20 selection:text-foreground">
       <Header />
       <main className="flex-1 pt-16">
         <div className="mx-auto grid min-h-[calc(100dvh-4rem)] w-full max-w-6xl items-center justify-items-center gap-16 px-6 py-16 md:grid-cols-2 md:px-8">
@@ -102,8 +80,12 @@ export function AuthShell({ title, titleImage, description, catSays, footer, chi
                 title
               )}
             </h1>
-            <p className="mt-3 mb-8 text-sm text-muted-foreground">{description}</p>
-            <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">{children}</div>
+            <p className="mt-3 mb-10 text-sm text-muted-foreground">{description}</p>
+            {/* Straight, unlike the landing's photocopies: a tilted form is harder to fill in */}
+            <div className="relative border border-ink/15 bg-surface p-6 shadow-[2px_3px_0_rgba(23,21,18,0.18)]">
+              <span aria-hidden="true" className="tape -top-3 left-8 -rotate-6" />
+              {children}
+            </div>
             <p className="mt-6 text-sm text-muted-foreground">{footer}</p>
           </div>
           <AuthIllustration catSays={catSays} />
