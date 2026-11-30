@@ -29,10 +29,11 @@ export const PLAN_TYPES: readonly PlanType[] = [
     name: "Família",
     price: 29.99,
     userAmount: 4,
+    // What sells the plan first, the differentiator last, where it is remembered
     perks: [
       "Até 4 pessoas, cada uma com o próprio perfil",
-      "Menores de 18 anos entram com conta infantil",
       "Quem assina gerencia quem entra e sai",
+      "Conta infantil sem conteúdo explícito para menores de 18 anos",
     ],
   },
 ]

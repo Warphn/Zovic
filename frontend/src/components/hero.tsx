@@ -3,6 +3,7 @@
 import Link from "next/link";
 import HeroPreview from "./hero-preview";
 import { scrollToSection } from "./section-link";
+import { SIGNUP_HREF, SignupRiskNote } from "./signup-cta";
 import { Button, buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +19,8 @@ export default function Hero() {
           Busque e toque na hora, receba sugestões pelo que você ouve e curte, comente o trecho exato de uma faixa e divida playlists e o plano com até 4 pessoas
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-3">
-          <Link href="/playlist" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}>
-            Começar a ouvir
+          <Link href={SIGNUP_HREF} className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}>
+            Criar conta
           </Link>
           <Button
             variant="outline"
@@ -30,6 +31,7 @@ export default function Hero() {
             Ver como funciona
           </Button>
         </div>
+        <SignupRiskNote className="mt-4" />
       </div>
 
       {/* Room above the preview for the cat that peeks over it; halftone printed under its corner */}

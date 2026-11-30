@@ -2,11 +2,19 @@ import Image from "next/image"
 import Link from "next/link"
 import { PlanCard } from "@/components/plan/plan-card"
 import { buttonVariants } from "./ui/button"
+import { SIGNUP_HREF } from "@/components/signup-cta"
 import { PLAN_TYPES } from "@/lib/subscription/rules"
 import { cn } from "@/lib/utils"
 
-// The two plans, for whoever is still deciding, in the same cards as /planos, where subscribing
-// happens; it also asks a visitor to create an account first.
+// The landing leads with the family plan: it is the cheapest per person and the one with what
+// other services lack (the kids' account). Its card comes first and gets the filled button.
+const FEATURED_PLAN_ID = "family"
+const PLANS_FEATURED_FIRST = PLAN_TYPES.toSorted(
+  (plan, otherPlan) => Number(otherPlan.id === FEATURED_PLAN_ID) - Number(plan.id === FEATURED_PLAN_ID)
+)
+
+// The two plans, for whoever is still deciding, in the same cards as /planos. A visitor signs up
+// first and then subscribes on /planos.
 export default function Plans() {
   return (
     <section id="planos" className="scroll-mt-16 bg-background">
@@ -33,13 +41,19 @@ export default function Plans() {
         </div>
 
         <div className="mt-16 grid gap-6 md:grid-cols-2">
-          {PLAN_TYPES.map((plan) => (
-            <PlanCard key={plan.id} plan={plan}>
-              <Link href="/planos" className={cn(buttonVariants({ size: "lg" }), "h-11 w-full text-sm")}>
-                Assinar o {plan.name}
-              </Link>
-            </PlanCard>
-          ))}
+          {PLANS_FEATURED_FIRST.map((plan) => {
+            const isFeatured = plan.id === FEATURED_PLAN_ID
+            return (
+              <PlanCard key={plan.id} plan={plan} highlight={isFeatured ? "Mais barato por pessoa" : undefined}>
+                <Link
+                  href={SIGNUP_HREF}
+                  className={cn(buttonVariants({ size: "lg", variant: isFeatured ? "default" : "outline" }), "h-11 w-full text-sm")}
+                >
+                  Assinar o {plan.name}
+                </Link>
+              </PlanCard>
+            )
+          })}
         </div>
       </div>
     </section>
