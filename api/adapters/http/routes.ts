@@ -177,6 +177,7 @@ export function makeRouter(
 
   // Comentários
   router.get("/musics/:musicId/comments", authenticate, comments.listByMusic);
+  router.get("/musics/:musicId/comments/cover", authenticate, comments.listCover);
   router.post("/musics/:musicId/comments", authenticate, validateBody(createCommentSchema), comments.create);
   router.delete("/comments/:commentId", authenticate, comments.delete);
   router.post("/comments/:commentId/reports", authenticate, validateBody(reportCommentSchema), comments.report);

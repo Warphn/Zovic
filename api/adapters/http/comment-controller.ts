@@ -1,12 +1,14 @@
 import type { RequestHandler } from "express";
 import type { CreateCommentUseCase } from "../../domain/use-cases/create-comment.ts";
 import type { DeleteCommentUseCase } from "../../domain/use-cases/delete-comment.ts";
+import type { ListCoverCommentsUseCase } from "../../domain/use-cases/list-cover-comments.ts";
 import type { ListMusicCommentsUseCase } from "../../domain/use-cases/list-music-comments.ts";
 import type { ReportCommentUseCase } from "../../domain/use-cases/report-comment.ts";
 
 export interface CommentController {
   create: RequestHandler;
   listByMusic: RequestHandler;
+  listCover: RequestHandler;
   delete: RequestHandler;
   report: RequestHandler;
 }
@@ -16,6 +18,7 @@ export function makeCommentController(
   listComments: ListMusicCommentsUseCase,
   deleteComment: DeleteCommentUseCase,
   reportComment: ReportCommentUseCase,
+  listCoverComments: ListCoverCommentsUseCase,
 ): CommentController {
   return {
     create: async (req, res, next) => {
@@ -40,6 +43,19 @@ export function makeCommentController(
         const result = await listComments.execute({
           viewerId: res.locals.userId,
           musicId,
+        });
+
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    },
+
+    listCover: async (req, res, next) => {
+      try {
+        const result = await listCoverComments.execute({
+          viewerId: res.locals.userId,
+          musicId: Number(req.params.musicId),
         });
 
         res.status(200).json(result);

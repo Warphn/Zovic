@@ -48,6 +48,7 @@ import { DeleteComment } from "../domain/use-cases/delete-comment.ts";
 import { DeletePlaylist } from "../domain/use-cases/delete-playlist.ts";
 import { GetMusicAudio } from "../domain/use-cases/get-music-audio.ts";
 import { GetPlaylist } from "../domain/use-cases/get-playlist.ts";
+import { ListCoverComments } from "../domain/use-cases/list-cover-comments.ts";
 import { ListMusicComments } from "../domain/use-cases/list-music-comments.ts";
 import { DislikeMusic, ListMyDislikedMusics, RemoveDislike } from "../domain/use-cases/disliked-musics.ts";
 import { EnsureLikedSongs, LikeMusic, UnlikeMusic } from "../domain/use-cases/liked-songs.ts";
@@ -133,7 +134,13 @@ export function composeApp(
   const listComments = new ListMusicComments(commentRepository, userRepository);
   const deleteComment = new DeleteComment(commentRepository, userRepository);
   const reportComment = new ReportComment(commentRepository, userRepository);
-  const commentController = makeCommentController(createComment, listComments, deleteComment, reportComment);
+  const commentController = makeCommentController(
+    createComment,
+    listComments,
+    deleteComment,
+    reportComment,
+    new ListCoverComments(commentRepository, userRepository),
+  );
   const adminController = makeAdminController(
     new PostgresAdminQueries(db),
     manageUsers,
