@@ -9,12 +9,12 @@ import { Input } from "@/components/ui/input"
 import { FilesInput } from "@/components/file-input"
 import { SortableList } from "@/components/sortable-list"
 import { Switch } from "@/components/ui/switch"
-import { albumsOfArtists, MAX_AUDIO_BYTES, useCreateMusics } from "@/lib/api/admin"
+import { albumsOfArtists, useCreateMusics } from "@/lib/api/admin"
 import type { Album, Genre, NamedItem } from "@/lib/api/catalog"
 import { apiErrorMessage } from "@/lib/api/client"
 import { readAudioDuration } from "@/lib/audio-duration"
 import { formatDuration } from "@/lib/format-duration"
-import { moveItem, musicNameFromFileName, orderByIds, sortByFileName } from "@/lib/music-batch"
+import { moveItem, musicNameFromFileName, orderByIds, sortByFileName, trackProblem } from "@/lib/music-batch"
 import { AlbumPicker } from "./album-picker"
 import { NewArtistField, NewGenreField } from "./new-catalog-item"
 import { cn } from "@/lib/utils"
@@ -88,13 +88,6 @@ export function NewMusicForm({
     }
   }
 
-  const problemWith = (track: TrackDraft): string | null => {
-    if (!track.name.trim()) return "Dê um nome para a faixa."
-    if (track.file.size > MAX_AUDIO_BYTES) return "O áudio pode ter no máximo 20 MB."
-    if (!track.isReading && track.duration === null) return "Não é um MP3 válido."
-    return null
-  }
-
   const moveTrack = (fromIndex: number, toIndex: number) => setTracks((current) => moveItem(current, fromIndex, toIndex))
 
   // Grip, arrows and the hint only make sense with more than one track
@@ -106,7 +99,7 @@ export function NewMusicForm({
     event.preventDefault()
     if (tracks.length === 0) return setError("Escolha pelo menos um MP3.")
     if (artistIds.length === 0) return setError("Escolha pelo menos um artista.")
-    if (tracks.some((track) => problemWith(track) !== null)) return setError("Corrija as faixas marcadas.")
+    if (tracks.some((track) => trackProblem(track) !== null)) return setError("Corrija as faixas marcadas.")
     setError(null)
     setProgress({ created: 0, total: tracks.length })
     const inputs = tracks.map((track) => ({
@@ -162,7 +155,7 @@ export function NewMusicForm({
             onReorder={(ids) => setTracks((current) => orderByIds(current, ids, (track) => track.id))}
           >
             {tracks.map((track, index) => {
-              const problem = problemWith(track)
+              const problem = trackProblem(track)
               const trackLabel = `faixa ${index + 1}`
               return (
                 <div key={track.id} className="flex h-full cursor-grab flex-col justify-center rounded-lg border border-border/70 bg-surface px-2 active:cursor-grabbing">

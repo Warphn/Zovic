@@ -1909,7 +1909,8 @@ export const openApiDocument = {
       delete: {
         tags: ["Admin"],
         summary: "Remove um álbum",
-        description: "Soft delete: o álbum some das listas, e as músicas dele continuam no catálogo.",
+        description:
+          "Soft delete do álbum e das faixas dele (HU-29): as músicas do álbum também são removidas e somem do catálogo, da busca e das playlists. Os registros ficam no banco, com a data da remoção.",
         operationId: "deleteAlbum",
         security: [{ cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
@@ -2079,6 +2080,38 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/admin/artists/{id}/removal": {
+      get: {
+        tags: ["Admin"],
+        summary: "Prévia do que sai junto com o artista (HU-29)",
+        description:
+          "Quantos álbuns e quantas músicas o `DELETE /api/admin/artists/{id}` removeria junto com o artista: os álbuns e as músicas em que ele é o único artista ativo, e as faixas desses álbuns. Não remove nada. A tela usa para avisar o admin antes de confirmar.",
+        operationId: "previewArtistRemoval",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        responses: {
+          "200": {
+            description: "As contagens",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["albums", "musics"],
+                  properties: { albums: { type: "integer", example: 2 }, musics: { type: "integer", example: 14 } },
+                },
+              },
+            },
+          },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "404": {
+            description: "Artista inexistente ou removido",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Artist not found") } },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/admin/artists/{id}": {
       patch: {
         tags: ["Admin"],
@@ -2104,7 +2137,8 @@ export const openApiDocument = {
       delete: {
         tags: ["Admin"],
         summary: "Remove um artista",
-        description: "Soft delete: o artista some das listas, e o nome dele fica livre para um novo cadastro.",
+        description:
+          "Soft delete do artista e do que é só dele (HU-29): os álbuns e as músicas em que ele é o único artista ativo também são removidos, e um álbum removido leva todas as faixas. O que ele divide com outro artista ativo continua no catálogo. O nome dele fica livre para um novo cadastro.",
         operationId: "deleteArtist",
         security: [{ cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],

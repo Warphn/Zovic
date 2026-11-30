@@ -83,6 +83,11 @@ export interface GenreOutput {
   deletedAt: string | null;
 }
 
+export interface ArtistRemovalPreview {
+  albums: number;
+  musics: number;
+}
+
 export interface ArtistOutput {
   id: number;
   name: string;
@@ -212,8 +217,16 @@ export class ManageCatalog {
     return toAlbumOutput(album);
   }
 
+  /**
+   * Remove o álbum e as faixas dele (HU-29). As faixas saem antes do álbum: se algo falhar no meio,
+   * o álbum continua ativo e repetir a remoção termina o que faltou.
+   */
   async deleteAlbum(id: number): Promise<void> {
     const album = await this.findAlbum(id);
+    for (const music of await this.musics.findActiveByAlbum(id)) {
+      music.delete();
+      await this.musics.save(music);
+    }
     album.delete();
     await this.albums.save(album);
   }
@@ -266,10 +279,56 @@ export class ManageCatalog {
     return toArtistOutput(artist);
   }
 
+  /**
+   * Remove o artista com os álbuns e as músicas exclusivos dele (HU-29). Como no álbum, os filhos
+   * saem antes: se algo falhar no meio, o artista continua ativo e repetir a remoção termina.
+   */
   async deleteArtist(id: number): Promise<void> {
     const artist = await this.findArtist(id);
+    const removal = await this.removalOfArtist(id);
+    for (const music of removal.musics) {
+      music.delete();
+      await this.musics.save(music);
+    }
+    for (const album of removal.albums) {
+      album.delete();
+      await this.albums.save(album);
+    }
     artist.delete();
     await this.artists.save(artist);
+  }
+
+  /** Quantos álbuns e músicas saem junto se o artista for removido, para avisar o admin antes (HU-29). */
+  async previewArtistRemoval(id: number): Promise<ArtistRemovalPreview> {
+    await this.findArtist(id);
+    const removal = await this.removalOfArtist(id);
+    return { albums: removal.albums.length, musics: removal.musics.length };
+  }
+
+  /**
+   * O que sai junto com o artista: os álbuns e as músicas em que ele é o único artista ativo, e as
+   * faixas desses álbuns, mesmo as que têm outros artistas (o álbum leva as faixas, como em deleteAlbum).
+   */
+  private async removalOfArtist(id: number): Promise<{ albums: Album[]; musics: Music[] }> {
+    const isOnlyActiveArtist = async (artistIds: number[]) => {
+      for (const otherId of artistIds) {
+        if (otherId !== id && (await this.artists.findById(otherId))) return false;
+      }
+      return true;
+    };
+
+    const albums: Album[] = [];
+    for (const album of await this.albums.findActiveByArtist(id)) {
+      if (await isOnlyActiveArtist(album.artistIds)) albums.push(album);
+    }
+    const musicsById = new Map<number, Music>();
+    for (const album of albums) {
+      for (const track of await this.musics.findActiveByAlbum(album.id)) musicsById.set(track.id, track);
+    }
+    for (const music of await this.musics.findActiveByArtist(id)) {
+      if (!musicsById.has(music.id) && (await isOnlyActiveArtist(music.artistIds))) musicsById.set(music.id, music);
+    }
+    return { albums, musics: [...musicsById.values()] };
   }
 
   private async findMusic(id: number): Promise<Music> {

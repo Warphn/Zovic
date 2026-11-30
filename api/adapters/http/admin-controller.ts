@@ -119,6 +119,7 @@ export interface AdminController {
   createArtist: RequestHandler;
   renameArtist: RequestHandler;
   removeArtist: RequestHandler;
+  previewArtistRemoval: RequestHandler;
   listCommentReports: RequestHandler;
   removeComment: RequestHandler;
 }
@@ -196,6 +197,9 @@ export function makeAdminController(
     removeArtist: async (req, res) => {
       await catalog.deleteArtist(idParam(req));
       res.sendStatus(204);
+    },
+    previewArtistRemoval: async (req, res) => {
+      res.json(await catalog.previewArtistRemoval(idParam(req)));
     },
     listCommentReports: async (_req, res) => {
       res.json(await queries.listReportedComments());

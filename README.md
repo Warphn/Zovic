@@ -18,7 +18,36 @@ bun install          # instala os hooks de git e o menu do bun start
 bun start            # responda "Sim" em "É o seu primeiro acesso?"
 ```
 
-No primeiro acesso, o `bun start` cria o `.env` a partir do `.env.example`, roda o `bun install` em `api/` e `frontend/`, gera o client do Prisma, sobe o Docker e popula o banco com dados de teste.
+No primeiro acesso, o `bun start` cria o `.env` a partir do `.env.example`, roda o `bun install` em `api/` e `frontend/`, gera o client do Prisma, sobe o Docker, popula o banco com dados de teste e copia os MP3 de demonstração para a API.
+
+## Rodar a partir do dump
+
+Para avaliar o projeto sem rodar o seed: o banco vem pronto em `db/dump/zovic.sql`, e as músicas com áudio em `db/dump/audio/`. Na raiz, com o Docker aberto:
+
+```bash
+bun install
+cp .env.example .env
+docker compose up -d db
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/dump/zovic.sql
+docker compose --profile full up -d --build
+bun db:audio
+```
+
+1. O `cp` cria o `.env` com os valores de desenvolvimento. Se já existir um `.env`, pule esse passo.
+2. O `psql` restaura o banco num Postgres vazio. Se você já rodou o Zovic antes, apague o banco antigo com `docker compose down -v` antes de subir o `db`.
+3. O `--profile full` sobe a API e o site. A primeira vez demora alguns minutos, por causa do build.
+4. O `bun db:audio` copia os MP3 de demonstração para o container da API. Sem ele, as músicas aparecem, mas não tocam.
+
+Depois, abra http://localhost:3000 e entre com uma das [contas de teste](#contas-de-teste-e-fluxo-do-admin). Todas as 63 músicas do catálogo tocam de verdade. São faixas curtas (cerca de 30 segundos) e sintéticas, sem direito autoral, geradas por `scripts/demo-audio.ts`, com o estilo do gênero de cada álbum.
+
+| Conta | O que mostra |
+| --- | --- |
+| `admin@zovic.test`, senha `admin` | O painel de admin |
+| `felipe.costa@zovic.test`, senha `zovic123` | Gestor adulto do plano Família Costa |
+| `isabela.costa@zovic.test`, senha `zovic123` | Membro de 14 anos do mesmo plano: não vê o conteúdo explícito |
+| `ursula.pires@zovic.test`, senha `zovic123` | Conta sem assinatura: entra, mas é levada aos planos |
+
+Para parar: `docker compose --profile full down`. Os dados continuam no volume até um `down -v`.
 
 ## Dia a dia
 
@@ -65,6 +94,8 @@ Em produção, o site fica em https://zovic.com.br e a API em https://api.zovic.
 | `bun start` | Sobe o ambiente de desenvolvimento (veja [Dia a dia](#dia-a-dia)) |
 | `bun stop` | Para todos os containers. Os dados do banco continuam salvos. |
 | `bun admin:promote <email>` | Torna um usuário admin. Com `--revoke`, volta a ser assinante. Grava no banco do `.env`. |
+| `bun db:dump` | Grava o banco local em `db/dump/zovic.sql` (veja [Dump](docs/banco-de-dados.md#dump)) |
+| `bun db:audio` | Copia os MP3 de demonstração (`db/dump/audio/`) para `api/storage/audio/` e, se a API estiver no Docker, para o volume dela. O `bun start` já roda depois do seed LOCAL. |
 | `bun db:connect` | Abre o acesso ao banco de produção em `localhost:15432` (veja [Banco de produção](docs/banco-de-dados.md#banco-de-produção)) |
 | `bun server` | Opera o servidor de produção. Só faz sentido no servidor (veja [Servidor de produção](docs/servidor.md)). |
 | `bun db:member` | Cria e remove os usuários da equipe no banco de produção. Também só roda no servidor. |
@@ -131,12 +162,13 @@ Depois do seed LOCAL, toda conta de teste entra com o email `nome.sobrenome@zovi
 | `felipe.costa@zovic.test` | Gestor da Família Costa |
 | `gabriela.costa@zovic.test` | Membro da Família Costa |
 | `heitor.costa@zovic.test` e `isabela.costa@zovic.test` | Menores de idade, membros da Família Costa (plano cheio) |
+| `ursula.pires@zovic.test` | Sem assinatura, como uma conta recém-cadastrada: entra, mas não acessa o catálogo e é levada aos planos |
 
 Um admin vê **Painel de admin** no menu da conta, que abre `/admin` com quatro abas:
 
 - **Visão geral:** usuários, reproduções, as 10 músicas mais tocadas e as reproduções por gênero.
 - **Usuários:** lista as contas em três seções, Admins (com fundo laranja), Assinantes e Removidas, com a assinatura (Individual ou Família, como gestor ou membro, ou "Sem plano"), cria e remove contas, dá e tira o papel de admin e mostra as últimas 50 reproduções de cada uma. As ações de cada conta são ícones, sempre na mesma coluna, e o nome aparece ao passar o mouse. Quando uma ação não vale para a conta, como remover a própria conta, o ícone fica apagado e o texto diz o motivo.
-- **Conteúdo:** cria, edita e remove músicas, álbuns e artistas.
+- **Conteúdo:** cria, edita e remove músicas, álbuns e artistas. A remoção é em cascata (HU-29): um álbum leva as faixas dele, e um artista leva os álbuns e as músicas que são só dele. Antes de confirmar, o admin vê quantos álbuns e músicas saem junto. Tudo é soft delete, e o histórico mostra as músicas removidas como **Indisponível**.
   - **Música:** o cadastro pede o arquivo MP3 (até 20 MB), e a duração é lida do arquivo. Ela também tem álbum (opcional), gêneros e a marca de conteúdo explícito. As músicas do seed não têm áudio e aparecem como "sem áudio".
   - **Várias músicas:** **Nova música** aceita um MP3 ou vários de uma vez, como as faixas de um álbum. Artistas, gêneros e álbum valem para todas, e cada faixa tem o próprio nome e a marca de explícito. O nome vem do arquivo, sem o número da faixa (`01 - Coven.mp3` vira "Coven"), e pode ser editado. A ordem da lista, que o admin muda arrastando ou com as setas, é a ordem das faixas no álbum. As músicas vão uma por vez: se uma falhar, as anteriores ficam cadastradas, e as demais continuam na lista.
   - **Artista e gênero novos:** podem ser criados sem sair do formulário de música (e o artista, também no de álbum). O gênero pede nome e cor.
@@ -170,7 +202,7 @@ Menor de idade só se cadastra por convite do plano familiar. Quem já tem assin
 
 ### Demo do player
 
-1. Como `admin@zovic.test`, cadastre em **Conteúdo** uma ou mais músicas com um MP3 de verdade. As músicas do seed não têm áudio.
+1. Todas as músicas do seed já tocam, com as faixas sintéticas de `db/dump/audio/`. Para tocar um MP3 de verdade, cadastre a música em **Conteúdo**, como `admin@zovic.test`.
 2. Entre com uma conta com plano, busque a música e toque. A barra mostra o tempo real, pula para o ponto clicado (ou 5 s pelas setas) e controla o volume.
 3. **Adicionar à fila** (o ícone ao lado de "Adicionar à playlist") põe a música no fim da fila. No `/player`, o × de uma carta a tira da fila. No fim de uma música, a próxima começa sozinha.
 4. Na tela inicial, o ▶ sobre a capa de um álbum em **Novidades** toca o álbum inteiro. A barra, as cartas do `/player` e as listas de músicas mostram a capa do álbum da música.

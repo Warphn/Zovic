@@ -1,0 +1,19 @@
+meta {
+  name: Prévia da remoção do artista
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/api/admin/artists/{{artistId}}/removal
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 com quantos álbuns e músicas sairiam, sem remover nada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().albums).to.be.a("number");
+    expect(res.getBody().musics).to.be.a("number");
+  });
+}
