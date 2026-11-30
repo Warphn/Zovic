@@ -32,7 +32,7 @@ const AREAS: FeatureArea[] = [
     ],
     keys: ["←", "→", "Espaço"],
     preview: <QueuePreview />,
-    illustration: { src: "/illustrations/cat-player.png", width: 921, height: 678 },
+    illustration: { src: "/illustrations/cat-lyrics.png", width: 1333, height: 1062 },
   },
   {
     id: "guardar",
@@ -59,7 +59,7 @@ const AREAS: FeatureArea[] = [
       "Comentário impróprio pode ser denunciado e é revisado pelo admin",
     ],
     preview: <CommentPreview />,
-    illustration: { src: "/illustrations/cat-peeking.png", width: 1008, height: 509 },
+    illustration: { src: "/illustrations/cat-comment.png", width: 547, height: 395 },
   },
 ]
 
