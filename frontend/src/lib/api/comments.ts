@@ -23,6 +23,18 @@ export interface MusicComment {
   isLikedByMe: boolean
 }
 
+/** A comment that becomes a sticker on the cover of the Now Playing screen (HU-38). */
+export interface CoverComment {
+  id: number
+  authorName: string
+  comment: string
+  /** Second of the music when the sticker shows up. */
+  timestamp: number
+  /** Second when its 26-second stretch ends and the sticker leaves the cover. */
+  leavesAt: number
+  likeCount: number
+}
+
 export interface NewComment {
   comment: string
   timestamp: number | null
@@ -31,6 +43,9 @@ export interface NewComment {
 export const commentsApi = {
   list: (musicId: number, signal?: AbortSignal) =>
     request<MusicComment[]>(`/musics/${musicId}/comments`, { signal }),
+  /** The most liked comments of each stretch, in the order of their moment; the API picks them. */
+  listCover: (musicId: number, signal?: AbortSignal) =>
+    request<CoverComment[]>(`/musics/${musicId}/comments/cover`, { signal }),
   create: (musicId: number, input: NewComment) =>
     request<Omit<MusicComment, "authorName" | "isMine" | "likeCount" | "isLikedByMe">>(
       `/musics/${musicId}/comments`,
@@ -51,12 +66,23 @@ export function toggleCommentLike(comment: Pick<MusicComment, "id" | "isLikedByM
 export const commentKeys = {
   all: ["comments"] as const,
   music: (musicId: number) => [...commentKeys.all, "music", musicId] as const,
+  // Under the music's key: a new comment or like refreshes the cover too
+  cover: (musicId: number) => [...commentKeys.music(musicId), "cover"] as const,
 }
 
 export function useMusicComments(musicId: number) {
   return useQuery({
     queryKey: commentKeys.music(musicId),
     queryFn: ({ signal }) => commentsApi.list(musicId, signal),
+  })
+}
+
+/** Off (musicId null) for the sample tracks and while the cover comments are turned off. */
+export function useCoverComments(musicId: number | null) {
+  return useQuery({
+    queryKey: commentKeys.cover(musicId ?? 0),
+    queryFn: ({ signal }) => commentsApi.listCover(musicId ?? 0, signal),
+    enabled: musicId !== null,
   })
 }
 

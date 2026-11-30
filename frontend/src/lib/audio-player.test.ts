@@ -4,6 +4,7 @@ import {
   getAudioSnapshot,
   markUnavailable,
   reportProgress,
+  restartProgress,
   seekTo,
   setVolume,
   toggleMute,
@@ -30,6 +31,18 @@ describe("audio player", () => {
     expect(getAudioSnapshot().currentTime).toBe(100)
     seekTo(-3)
     expect(getAudioSnapshot().currentTime).toBe(0)
+  })
+
+  it("a seek marks where this run started, and a new listen starts it over (HU-38)", () => {
+    reportProgress(10, 200)
+
+    seekTo(45)
+    expect(getAudioSnapshot().playedFrom).toBe(45)
+    reportProgress(50, 200)
+    expect(getAudioSnapshot().playedFrom).toBe(45)
+
+    restartProgress()
+    expect(getAudioSnapshot()).toMatchObject({ currentTime: 0, duration: null, playedFrom: 0 })
   })
 
   it("marks a track unavailable once", () => {
