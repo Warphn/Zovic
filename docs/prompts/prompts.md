@@ -379,3 +379,14 @@ Forma de trabalho: o Claude Opus trouxe a branch da HU-37 para o `main`, resolve
 | 3 | Verifique se algo precisa mudar no C4. Faça os ajustes | O C4 não mudou, porque a task só acrescenta peças a componentes que já existem. No [`modelo-er.drawio`](../assets/modelo-er.drawio), as tabelas `comment_likes` e `music_dislikes` na página "Modelo relacional" e as relações "curte" (Usuário e Comentário) e "não curte" (Usuário e Música) no DER conceitual, com o [`der-conceitual.png`](../assets/der-conceitual.png) e o [`modelo-er.png`](../assets/modelo-er.png) exportados de novo; e a porta `CommentLikes` no [`models.md`](../models.md) |
 
 O Victor escolheu os adesivos na capa e as regras da issue. A IA escolheu mandar da API o fim do trecho de cada adesivo (`leavesAt`), para o front não repetir a regra dos 26 segundos, e esconder também as marcas da barra quando os comentários na capa estão desligados. No diagrama, a IA posicionou as tabelas e as relações novas e subiu o losango "denuncia" do DER conceitual, para a linha do "curte" não passar por cima dele. A posição de cada elemento foi conferida na imagem exportada.
+
+### 30/11/2026: README para a avaliação e dump atualizado (#83)
+
+Forma de trabalho: o Claude Opus conferiu o repositório contra os requisitos da disciplina, escreveu as mudanças no README e gerou o dump de novo. O Victor pediu a verificação, aprovou os PRs pendentes e escolheu o que fazer.
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | Amanhã é o dia da entrega e preciso saber se temos diagrama C4, se o Readme do projeto está bom e detalhado para ajudar na avaliação da professora, se realmente estamos seguindo todos os requisitos *(com os requisitos da disciplina em imagem)* | A tabela de cada requisito com o que está pronto e o que falta: o C4 ainda em PR, o dump atrás de uma migração, a busca sem categoria, ano e avaliação, e o README sem a instalação das ferramentas e sem um roteiro de avaliação |
+| 2 | Faz a e b | No [`README.md`](../../README.md), o resumo do projeto, a tabela de instalação das ferramentas, a seção "Roteiro de avaliação", que liga cada requisito a uma conta de teste e a uma tela, e os links do C4 e do uso de IA; e o [`zovic.sql`](../../db/dump/zovic.sql) gerado de novo, com a tabela `comment_likes`, e restaurado num banco temporário para conferir |
+
+O Victor escolheu fazer o README e o dump e deixar a busca para o time decidir. A IA conferiu no banco cada afirmação do roteiro: o seed não tem música explícita, removida nem marcada como ouvida, então essas linhas pedem que o avaliador faça o passo antes de ver o resultado.
