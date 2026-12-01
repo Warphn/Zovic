@@ -16,12 +16,14 @@ interface ScrubberCatProps {
   /** Where the cat stands on the scrubber, from 0 to 100 */
   percent: number
   isWalking: boolean
+  /** Dragged by the pointer: the cat follows it at once, without the glide */
+  isDragging: boolean
 }
 
 // The brand cat standing on the scrubber as its marker: it walks while the track plays and
 // sits, blinking now and then, when it stops. Decorative: the scrubber carries the label, and
 // clicks go through the cat to the scrubber and the comment marks.
-export function ScrubberCat({ percent, isWalking }: ScrubberCatProps) {
+export function ScrubberCat({ percent, isWalking, isDragging }: ScrubberCatProps) {
   const halfWidth = CAT_WIDTH_PX / 2
   return (
     <span
@@ -38,7 +40,7 @@ export function ScrubberCat({ percent, isWalking }: ScrubberCatProps) {
         bottom: FEET_OFFSET_PX,
         width: CAT_WIDTH_PX,
         height: CAT_HEIGHT_PX,
-        transitionDuration: `${GLIDE_MS}ms`,
+        transitionDuration: isDragging ? "0ms" : `${GLIDE_MS}ms`,
         backgroundImage: "url(/illustrations/cat-scrubber.png)",
         backgroundSize: `${SHEET_FRAME_COUNT * 100}% 100%`,
         // The still pose, for reduced motion: the animations take over otherwise
