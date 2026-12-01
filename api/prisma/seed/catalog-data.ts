@@ -9,6 +9,16 @@ export interface Track {
   name: string;
   seconds: number;
   feat?: readonly string[];
+  /** Conteúdo +18: menor de idade não vê a música. */
+  isExplicit?: boolean;
+}
+
+/**
+ * Marca a faixa como +18. Algumas também levam "(explícito)" no nome, só para achá-las fácil na
+ * demonstração, já que a tela do ouvinte não mostra a marca. As outras são explícitas sem aviso.
+ */
+function explicit(track: Track): Track {
+  return { ...track, isExplicit: true };
 }
 
 export interface Release {
@@ -97,11 +107,11 @@ export const ALBUMS: readonly Album[] = [
     artists: ["Rua Dezesseis"],
     genres: ["Hip-Hop"],
     tracks: [
-      { name: "Quebrada Sincera", seconds: 224 },
+      explicit({ name: "Quebrada Sincera (explícito)", seconds: 224 }),
       { name: "Caderno de Rima", seconds: 198 },
       { name: "Busão Lotado", seconds: 211, feat: ["MC Faísca"] },
       { name: "Laje", seconds: 183 },
-      { name: "Microfone Aberto", seconds: 249 },
+      explicit({ name: "Microfone Aberto", seconds: 249 }),
     ],
   },
   {
@@ -136,10 +146,10 @@ export const ALBUMS: readonly Album[] = [
     artists: ["MC Faísca"],
     genres: ["Funk"],
     tracks: [
-      { name: "Tamborzão", seconds: 168 },
+      explicit({ name: "Tamborzão (explícito)", seconds: 168 }),
       { name: "Paredão", seconds: 174 },
       { name: "Passinho Novo", seconds: 159 },
-      { name: "Chama no Grave", seconds: 181 },
+      explicit({ name: "Chama no Grave", seconds: 181 }),
       { name: "Fim de Semana", seconds: 192, feat: ["Rua Dezesseis"] },
     ],
   },

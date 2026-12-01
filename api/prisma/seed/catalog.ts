@@ -26,6 +26,7 @@ export const seedCatalog: Seeder["run"] = async (tx) => {
       data: {
         name: track.name,
         duration: track.seconds,
+        isExplicit: track.isExplicit ?? false,
         streams: rnd.int(0, 50_000),
         createdAt: day(-60 + musics),
         artists: { create: [...track.artists, ...(track.feat ?? [])].map((name) => ({ artistId: idOf(artistIds, name) })) },
