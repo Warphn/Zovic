@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import type {
   AlbumHit,
   ArtistHit,
+  GenreHit,
   MusicHit,
   MusicHitArtist,
   PlaylistHit,
@@ -35,6 +36,13 @@ interface AlbumRow {
   cover_file: string | null;
 }
 
+interface GenreRow {
+  id: number;
+  name: string;
+  color: string;
+  music_count: number;
+}
+
 interface PlaylistRow {
   id: number;
   name: string;
@@ -44,7 +52,7 @@ interface PlaylistRow {
   cover_file: string | null;
 }
 
-// Em todas as consultas, $1 é o termo já com os curingas do LIKE escapados, $2 é o limite. Em músicas, artistas e álbuns, $3
+// Em todas as consultas, $1 é o termo já com os curingas do LIKE escapados, $2 é o limite. Em músicas, artistas, álbuns e gêneros, $3
 // diz se as músicas explícitas entram (falso para menores de idade); em playlists, $3 é quem busca e $4 é esse mesmo aviso.
 // `q.t` é o termo normalizado e `s.h` é o texto onde se procura, normalizado do mesmo jeito.
 const TERM = String.raw`CROSS JOIN (SELECT lower(unaccent($1::text)) AS t) q`;
@@ -99,8 +107,21 @@ const SEARCH_ALBUMS = `
   FROM album al
   CROSS JOIN LATERAL (SELECT lower(unaccent(al.name)) AS h) s
   ${TERM}
-  WHERE al.deleted_at IS NULL AND ${MATCHES}
+  WHERE al.deleted_at IS NULL AND (${MATCHES} OR al.year::text = q.t)
   ORDER BY ${RANK}, s.h, al.id
+  LIMIT $2`;
+
+const SEARCH_GENRES = `
+  SELECT g.id, g.name, g.color,
+         (SELECT count(*)::int
+          FROM genre_music gm
+          JOIN musics m ON m.id = gm.music_id AND m.deleted_at IS NULL
+          WHERE gm.genre_id = g.id AND ($3 OR NOT m.is_explicit)) AS music_count
+  FROM genre g
+  CROSS JOIN LATERAL (SELECT lower(unaccent(g.name)) AS h) s
+  ${TERM}
+  WHERE g.deleted_at IS NULL AND ${MATCHES}
+  ORDER BY ${RANK}, s.h, g.id
   LIMIT $2`;
 
 // Mesma regra de visibilidade do GET /playlists/:id: públicas, ou privadas de que $3 é membro.
@@ -130,11 +151,12 @@ export class PostgresSearchQuery implements SearchQuery {
 
   async search({ term, viewerId, limit, includeExplicit }: SearchParams): Promise<SearchResults> {
     const pattern = escapeLike(term);
-    const [musics, artists, albums, playlists] = await Promise.all([
+    const [musics, artists, albums, playlists, genres] = await Promise.all([
       this.pool.query<MusicRow>(SEARCH_MUSICS, [pattern, limit, includeExplicit]),
       this.pool.query<ArtistRow>(SEARCH_ARTISTS, [pattern, limit, includeExplicit]),
       this.pool.query<AlbumRow>(SEARCH_ALBUMS, [pattern, limit, includeExplicit]),
       this.pool.query<PlaylistRow>(SEARCH_PLAYLISTS, [pattern, limit, viewerId, includeExplicit]),
+      this.pool.query<GenreRow>(SEARCH_GENRES, [pattern, limit, includeExplicit]),
     ]);
 
     return {
@@ -142,6 +164,7 @@ export class PostgresSearchQuery implements SearchQuery {
       artists: artists.rows.map(toArtistHit),
       albums: albums.rows.map(toAlbumHit),
       playlists: playlists.rows.map(toPlaylistHit),
+      genres: genres.rows.map(toGenreHit),
     };
   }
 }
@@ -174,4 +197,8 @@ function toPlaylistHit(row: PlaylistRow): PlaylistHit {
     musicCount: row.music_count,
     coverUrl: playlistCoverUrlOf(row.id, row.cover_file),
   };
+}
+
+function toGenreHit(row: GenreRow): GenreHit {
+  return { id: row.id, name: row.name, color: row.color, musicCount: row.music_count };
 }

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
 import { apiErrorMessage, queryString, request } from "./client"
 
-// GET /api/search: músicas, artistas, álbuns e playlists que casam com o termo (api/domain/ports/search-query.ts).
+// GET /api/search: músicas, artistas, álbuns, playlists e gêneros que casam com o termo (api/domain/ports/search-query.ts).
 
 export interface SearchMusic {
   id: number
@@ -27,6 +27,8 @@ export interface SearchResults {
   }[]
   /** `coverUrl`: API path of the playlist's cover, or null (HU-35). */
   playlists: { id: number; name: string; isPrivate: boolean; color: string | null; musicCount: number; coverUrl: string | null }[]
+  /** `color`: the genre's "#RRGGBB". `musicCount`: its active musics. */
+  genres: { id: number; name: string; color: string; musicCount: number }[]
 }
 
 /** Most items per group the API returns (SEARCH_LIMIT.max in the API). */

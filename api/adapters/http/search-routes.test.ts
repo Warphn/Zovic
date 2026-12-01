@@ -86,7 +86,7 @@ describe("GET /api/search", () => {
     expect(res.status).toBe(401);
   });
 
-  it("devolve músicas, artistas, álbuns e playlists que casam com o termo", async () => {
+  it("devolve músicas, artistas, álbuns, playlists e gêneros que casam com o termo", async () => {
     const res = await get(`?q=${encodeURIComponent(` agua${T} `)}`);
     const body = await json<SearchResults>(res);
 
@@ -99,6 +99,7 @@ describe("GET /api/search", () => {
       ],
       albums: [],
       playlists: [],
+      genres: [],
     });
   });
 

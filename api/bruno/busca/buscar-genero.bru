@@ -1,0 +1,27 @@
+meta {
+  name: Buscar gênero
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/search?q=eletronica
+  body: none
+  auth: none
+}
+
+params:query {
+  q: eletronica
+}
+
+docs {
+  "eletronica" acha o gênero "Eletrônica" do seed, sem o acento (HU-12), com a cor e as músicas ativas.
+  O gênero abre a página /genero/<id> no front.
+}
+
+tests {
+  test("responde 200 com o gênero no grupo genres", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().genres[0]).to.include({ name: "Eletrônica", color: "#2dff00", musicCount: 10 });
+  });
+}

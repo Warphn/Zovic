@@ -19,10 +19,13 @@ const T = `qz${Date.now().toString(36).replace(/\d/g, (d) => "abcdefghij"[Number
 const created = {
   album: [] as number[],
   artist: [] as number[],
+  genre: [] as number[],
   musics: [] as number[],
   playlists: [] as number[],
   user: [] as number[],
 };
+// Um ano por execução, para o álbum do teste não dividir o ano com o seed nem com outra execução.
+const SEARCH_YEAR = 1900 + (Date.now() % 1000);
 let viewer: number;
 let stranger: number;
 
@@ -77,6 +80,17 @@ async function album(
     [albumId, options.musicIds ?? []],
   );
   return albumId;
+}
+
+async function genre(name: string, musicIds: number[] = [], deleted = false): Promise<number> {
+  const { rows } = await pool.query<{ id: number }>(
+    "INSERT INTO genre (name, color, deleted_at) VALUES ($1, '#E07A5F', $2) RETURNING id",
+    [name, deleted ? new Date() : null],
+  );
+  const genreId = rows[0]!.id;
+  created.genre.push(genreId);
+  await pool.query("INSERT INTO genre_music (genre_id, music_id) SELECT $1, unnest($2::integer[])", [genreId, musicIds]);
+  return genreId;
 }
 
 async function addToPlaylist(playlistId: number, musicIds: number[]): Promise<void> {
@@ -276,5 +290,50 @@ describe("PostgresSearchQuery", () => {
 
     expect(forAdult.albums.map((found) => found.musicCount)).toEqual([2]);
     expect(forMinor.albums.map((found) => found.musicCount)).toEqual([1]);
+  });
+
+  it("acha o álbum pelo ano exato, mas não por parte dele", async () => {
+    const dono = await artist(`Dono do ano${T}`);
+    const albumId = await album(`Lançamento${T}`, [dono.id], { year: SEARCH_YEAR });
+
+    const exato = await search(String(SEARCH_YEAR), 50);
+    const parte = await search(String(SEARCH_YEAR).slice(0, 3), 50);
+
+    expect(exato.albums.map((found) => found.id)).toContain(albumId);
+    expect(parte.albums.map((found) => found.id)).not.toContain(albumId);
+  });
+
+  it("acha o gênero pelo nome, sem diferenciar acentos, com a cor e as músicas ativas", async () => {
+    const dono = await artist(`Dono do gênero${T}`);
+    const ativa = await music("Ativa do gênero", [dono.id]);
+    const apagada = await music("Apagada do gênero", [dono.id], true);
+    const genreId = await genre(`Música${T} popular`, [ativa.id, apagada.id]);
+
+    const { genres: found } = await search(`musica${T}`);
+
+    expect(found).toEqual([{ id: genreId, name: `Música${T} popular`, color: "#E07A5F", musicCount: 1 }]);
+  });
+
+  it("deixa de fora o gênero removido e ordena os gêneros como os outros grupos", async () => {
+    await genre(`Samba${T} enredo`);
+    await genre(`Pagode e samba${T}`);
+    await genre(`Samba${T} removido`, [], true);
+
+    const { genres: found } = await search(`samba${T}`);
+
+    expect(names(found)).toEqual([`Samba${T} enredo`, `Pagode e samba${T}`]);
+  });
+
+  it("tira a música explícita da contagem do gênero quando includeExplicit é falso", async () => {
+    const dono = await artist(`Genero explicito${T}`);
+    const comum = await music("Comum do gênero", [dono.id]);
+    const explicita = await music("Proibida do gênero", [dono.id], false, true);
+    await genre(`Funk${T}`, [comum.id, explicita.id]);
+
+    const forAdult = await search(`funk${T}`);
+    const forMinor = await search(`funk${T}`, 10, false);
+
+    expect(forAdult.genres.map((found) => found.musicCount)).toEqual([2]);
+    expect(forMinor.genres.map((found) => found.musicCount)).toEqual([1]);
   });
 });

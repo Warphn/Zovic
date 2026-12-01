@@ -11,6 +11,10 @@ describe("suggestionHref", () => {
     expect(suggestionHref(album)).toBe("/album/21")
   })
 
+  it("opens the genre page for a genre (HU-12)", () => {
+    expect(suggestionHref({ kind: "genre", id: 4, name: "MPB", color: "#35adde", trackCount: 15 })).toBe("/genero/4")
+  })
+
   it("opens the results page for a text completion", () => {
     expect(suggestionHref({ kind: "query", text: "Clube da Esquina" })).toBe("/busca?q=Clube%20da%20Esquina")
   })

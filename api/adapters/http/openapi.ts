@@ -1529,9 +1529,9 @@ export const openApiDocument = {
     "/api/search": {
       get: {
         tags: ["Busca"],
-        summary: "Busca músicas, artistas, álbuns e playlists",
+        summary: "Busca músicas, artistas, álbuns, playlists e gêneros",
         description:
-          "Procura o termo no catálogo inteiro, sem diferenciar maiúsculas nem acentos (`agua` acha `Águas`), e devolve até `limit` itens de cada grupo. Em cada grupo vêm primeiro os nomes que começam com o termo, depois os que têm uma palavra começando com ele, depois os que só o contêm; empates em ordem alfabética. Músicas também são encontradas pelo nome dos artistas, e álbuns pelo nome do álbum (HU-12). Playlists: as públicas de qualquer pessoa e as privadas de que o usuário é membro. `%` e `_` são texto, não curinga. Nada apagado aparece. Para menor de idade (ou conta sem data de nascimento), as músicas explícitas ficam de fora dos resultados e das contagens de músicas de artistas, álbuns e playlists; admins da plataforma veem tudo.",
+          "Procura o termo no catálogo inteiro, sem diferenciar maiúsculas nem acentos (`agua` acha `Águas`), e devolve até `limit` itens de cada grupo. Em cada grupo vêm primeiro os nomes que começam com o termo, depois os que têm uma palavra começando com ele, depois os que só o contêm; empates em ordem alfabética. Músicas também são encontradas pelo nome dos artistas, álbuns pelo nome ou pelo ano (só o ano inteiro: `2018` acha os álbuns de 2018) e gêneros pelo nome (HU-12). Playlists: as públicas de qualquer pessoa e as privadas de que o usuário é membro. `%` e `_` são texto, não curinga. Nada apagado aparece. Para menor de idade (ou conta sem data de nascimento), as músicas explícitas ficam de fora dos resultados e das contagens de músicas de artistas, álbuns e playlists; admins da plataforma veem tudo.",
         operationId: "search",
         security: [{ cookieAuth: [] }],
         parameters: [
@@ -2923,12 +2923,13 @@ export const openApiDocument = {
       },
       SearchResults: {
         type: "object",
-        required: ["musics", "artists", "albums", "playlists"],
+        required: ["musics", "artists", "albums", "playlists", "genres"],
         properties: {
           musics: { type: "array", items: { $ref: "#/components/schemas/MusicHit" } },
           artists: { type: "array", items: { $ref: "#/components/schemas/ArtistHit" } },
           albums: { type: "array", items: { $ref: "#/components/schemas/AlbumHit" } },
           playlists: { type: "array", items: { $ref: "#/components/schemas/PlaylistHit" } },
+          genres: { type: "array", items: { $ref: "#/components/schemas/GenreHit" } },
         },
       },
       MusicHit: {
@@ -3007,6 +3008,16 @@ export const openApiDocument = {
             description: "Endereço da capa (HU-35), relativo à API, com a versão no fim. null na playlist sem capa.",
             example: "/api/playlists/42/cover?v=3f2c9a1e-7b4d-4c8e-9a51-2d6e0f8b1c77",
           },
+        },
+      },
+      GenreHit: {
+        type: "object",
+        required: ["id", "name", "color", "musicCount"],
+        properties: {
+          id: { type: "integer", example: 2 },
+          name: { type: "string", example: "MPB" },
+          color: { type: "string", description: "Cor do gênero, em #RRGGBB.", example: "#35adde" },
+          musicCount: { type: "integer", description: "Músicas ativas do gênero.", example: 15 },
         },
       },
       ArtistListItem: {

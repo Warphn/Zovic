@@ -22,6 +22,8 @@ export function suggestionHref(suggestion: SearchSuggestion): string {
       return `/album/${suggestion.id}`
     case "playlist":
       return `/playlist/${suggestion.id}`
+    case "genre":
+      return `/genero/${suggestion.id}`
   }
 }
 
@@ -37,6 +39,8 @@ export function suggestionText(suggestion: SearchSuggestion): string {
     case "album":
       return suggestion.name
     case "playlist":
+      return suggestion.name
+    case "genre":
       return suggestion.name
   }
 }

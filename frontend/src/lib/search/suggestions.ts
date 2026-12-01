@@ -27,7 +27,15 @@ export type PlaylistSuggestion = {
   coverUrl: string | null
 }
 
-export type SearchSuggestion = QuerySuggestion | TrackSuggestion | ArtistSuggestion | AlbumSuggestion | PlaylistSuggestion
+export type GenreSuggestion = { kind: "genre"; id: number; name: string; color: string; trackCount: number }
+
+export type SearchSuggestion =
+  | QuerySuggestion
+  | TrackSuggestion
+  | ArtistSuggestion
+  | AlbumSuggestion
+  | PlaylistSuggestion
+  | GenreSuggestion
 export type SuggestionKind = SearchSuggestion["kind"]
 
 const DEFAULT_QUERY_COUNT = 3
@@ -40,7 +48,7 @@ export function normalize(text: string): string {
 /**
  * Suggestions for `rawQuery` from the API results, already ranked and capped by the API:
  * up to `queryCount` text completions (names that start with what was typed), then tracks,
- * artists, albums and playlists.
+ * artists, albums, playlists and genres.
  */
 export function toSuggestions(
   results: SearchResults,
@@ -77,12 +85,20 @@ export function toSuggestions(
     trackCount: p.musicCount,
     coverUrl: p.coverUrl,
   }))
+  const genres: GenreSuggestion[] = results.genres.map((genre) => ({
+    kind: "genre",
+    id: genre.id,
+    name: genre.name,
+    color: genre.color,
+    trackCount: genre.musicCount,
+  }))
 
   const names = [
     ...tracks.map((t) => t.title),
     ...artists.map((a) => a.name),
     ...albums.map((album) => album.name),
     ...playlists.map((p) => p.name),
+    ...genres.map((genre) => genre.name),
   ]
   const queries: QuerySuggestion[] = [...new Set(names)]
     .filter((text) => normalize(text).startsWith(query) && normalize(text) !== query)
@@ -90,5 +106,5 @@ export function toSuggestions(
     .slice(0, queryCount)
     .map((text) => ({ kind: "query", text }))
 
-  return [...queries, ...tracks, ...artists, ...albums, ...playlists]
+  return [...queries, ...tracks, ...artists, ...albums, ...playlists, ...genres]
 }

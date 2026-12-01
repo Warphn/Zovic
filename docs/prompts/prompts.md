@@ -390,3 +390,14 @@ Forma de trabalho: o Claude Opus conferiu o repositório contra os requisitos da
 | 2 | Faz a e b | No [`README.md`](../../README.md), o resumo do projeto, a tabela de instalação das ferramentas, a seção "Roteiro de avaliação", que liga cada requisito a uma conta de teste e a uma tela, e os links do C4 e do uso de IA; e o [`zovic.sql`](../../db/dump/zovic.sql) gerado de novo, com a tabela `comment_likes`, e restaurado num banco temporário para conferir |
 
 O Victor escolheu fazer o README e o dump e deixar a busca para o time decidir. A IA conferiu no banco cada afirmação do roteiro: o seed não tem música explícita, removida nem marcada como ouvida, então essas linhas pedem que o avaliador faça o passo antes de ver o resultado.
+
+### 01/12/2026: busca por gênero e pelo ano do álbum (#89, HU-12)
+
+Forma de trabalho: o Claude Opus estimou a mudança, escreveu os testes antes do código, implementou na API e no front, rodou as verificações e testou a rota com a API no ar. O Victor pediu a implementação para cobrir o requisito da disciplina de busca por categoria e por metadados.
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | Implementar a busca por gênero e ano seria complicado? | A estimativa e o mapa da mudança: o ano exato na consulta de álbuns, um grupo novo de gêneros na porta, no SQL, no caso de uso e na página de busca, os testes e a documentação |
+| 2 | Implemente agora | Em [`postgres-search-query.ts`](../../api/adapters/db/postgres-search-query.ts), o álbum também casa pelo ano inteiro e a consulta `SEARCH_GENRES` devolve o grupo `genres`, com testes de integração; o `GenreHit` na [porta](../../api/domain/ports/search-query.ts); e, no front, o tipo de sugestão `genre` em [`suggestions.ts`](../../frontend/src/lib/search/suggestions.ts), o link para `/genero/<id>` e a seção "Gêneros" em `/busca` |
+
+O Victor escolheu buscar por gênero e por ano e deixar a busca por avaliação de fora. A IA escolheu casar o ano só quando o termo é o ano inteiro, para "201" não trazer todos os álbuns da década, e mostrar o gênero também nas sugestões da barra do cabeçalho, porque elas usam o mesmo código da página de busca.

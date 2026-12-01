@@ -26,6 +26,7 @@ const GROUPS = [
   { kind: "artist", label: "Artistas" },
   { kind: "album", label: "Álbuns" },
   { kind: "playlist", label: "Playlists" },
+  { kind: "genre", label: "Gêneros" },
 ] as const
 
 function SearchResults() {
@@ -66,7 +67,7 @@ function SearchResults() {
         <p className="mt-6 text-sm text-muted-foreground">Buscando…</p>
       ) : results.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">
-          Nada encontrado. Tente outro nome de música, artista, álbum ou playlist.
+          Nada encontrado. Tente outro nome de música, artista, álbum, playlist ou gênero, ou o ano de um álbum.
         </p>
       ) : (
         <div className="mt-8 space-y-8">
