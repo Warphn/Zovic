@@ -1,13 +1,25 @@
 # Zovic
 
-Plataforma de streaming de música. API em Bun + Express + PostgreSQL e front em Next.js.
+Plataforma de streaming de música, feita para a disciplina de Engenharia de Software da Poli-USP. API em Bun + Express + PostgreSQL e front em Next.js.
 
-O repositório tem dois projetos, `api/` e `frontend/`. A raiz guarda o que é comum aos dois: o `docker-compose.yml`, o `.env` e os scripts `bun start` e `bun stop`.
+Quem assina o plano Individual ou o Família ouve o catálogo, busca músicas, artistas, álbuns e playlists, monta playlists (também colaborativas), dá like e dislike, comenta trechos das músicas e recebe recomendações a partir do que ouviu e curtiu. O plano Família tem até 4 pessoas, e os menores de idade dele não veem o conteúdo explícito. O admin cadastra e remove o catálogo, cuida das contas e das denúncias e acompanha um dashboard de uso.
+
+O repositório tem dois projetos, `api/` e `frontend/`. A raiz guarda o que é comum aos dois: o `docker-compose.yml`, o `.env` e os scripts `bun start` e `bun stop`. A arquitetura está no [modelo C4](docs/arquitetura/README.md), e o banco, no [modelo ER](docs/modelo-er.md).
 
 ## Pré-requisitos
 
-- [Bun](https://bun.sh), na versão do campo `packageManager` do `package.json`.
-- Um runtime de Docker aberto: Docker Desktop, OrbStack ou Colima.
+| Ferramenta | Para quê | Como instalar |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | Clonar o repositório | macOS: `xcode-select --install`. Linux: `sudo apt install git`. Windows: o instalador do site. |
+| [Bun](https://bun.sh) 1.4.2 (a versão do `packageManager` do `package.json`) | Rodar os scripts, a API e o front | macOS e Linux: `curl -fsSL https://bun.sh/install \| bash -s "bun-v1.4.2"`. Windows: `powershell -c "irm bun.sh/install.ps1 \| iex"`. |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou OrbStack ou Colima) | Subir o PostgreSQL, o Flyway, a API e o front | O instalador do site. Ele precisa estar aberto antes de qualquer comando. |
+
+Confira com `git --version`, `bun --version` e `docker compose version`. O PostgreSQL e o Flyway não precisam ser instalados: rodam em containers.
+
+```bash
+git clone https://github.com/Warphn/Zovic.git
+cd Zovic
+```
 
 ## Primeira vez
 
@@ -48,6 +60,27 @@ Depois, abra http://localhost:3000 e entre com uma das [contas de teste](#contas
 | `ursula.pires@zovic.test`, senha `zovic123` | Conta sem assinatura: entra, mas é levada aos planos |
 
 Para parar: `docker compose --profile full down`. Os dados continuam no volume até um `down -v`.
+
+## Roteiro de avaliação
+
+Onde ver cada requisito da disciplina, com o banco do dump ou do seed LOCAL. A senha das contas `.test` é `zovic123`, exceto a do `admin@zovic.test` (`admin`).
+
+| Requisito | Conta | Onde ver |
+| --- | --- | --- |
+| Metadados e categorias | qualquer conta com plano | A página do álbum (`/album/<id>`) mostra o ano, os artistas e a duração das faixas. Os gêneros ficam no fim de `/inicio` e abrem `/genero/<id>`. O admin preenche esses dados em **Painel de admin → Conteúdo**. |
+| Plano Individual, só para maiores | conta nova | Cadastre uma conta de maior de idade: ela cai em `/planos`, assina e passa a acessar o catálogo. O cadastro de um menor sem convite é recusado. |
+| Plano Família com até 4 pessoas | `ana.andrade@zovic.test` | Em `/meu-plano`, o plano está cheio, com 4 de 4 vagas. O passo a passo do convite está em [Demo do plano Família](#demo-do-plano-família). |
+| Menores não veem o conteúdo explícito | `admin@zovic.test`, depois `heitor.costa@zovic.test` | O seed não tem música explícita. Como admin, edite uma música em **Conteúdo** e marque **explícito**. Como o Heitor (14 anos), ela some da busca e aparece como **Indisponível** nas listas. |
+| Histórico por perfil | `felipe.costa@zovic.test` | **Histórico** no cabeçalho (`/historico`): as músicas que a conta ouviu, a última no topo. |
+| Marca de "visto" | `felipe.costa@zovic.test` | Uma música conta como ouvida depois de mais de 30 segundos tocando. Toque uma e deixe passar desse ponto: ela ganha um fone de ouvido ao lado do nome, em todas as listas. |
+| Recomendações pelo histórico | `felipe.costa@zovic.test` | **Recomendadas para você**, em `/inicio`: músicas que a conta ainda não ouviu, dos gêneros e artistas que ela ouviu e curtiu. |
+| Avaliações e comentários | `felipe.costa@zovic.test` | O coração e o dislike na barra de reprodução e nas listas. O botão de comentários abre os comentários da música, com o momento marcado. No `/player`, os mais curtidos de cada trecho aparecem como adesivos na capa. |
+| Listas de preferidos | `felipe.costa@zovic.test` | **Playlists** (`/playlist`): as playlists da conta e a **Músicas Curtidas**, que reúne as músicas com coração. |
+| Busca | `felipe.costa@zovic.test` | A barra do cabeçalho e `/busca`: procura no nome da música, do artista, do álbum e da playlist, sem diferenciar acentos. |
+| Admin cadastra e remove conteúdo | `admin@zovic.test` | **Painel de admin → Conteúdo**: cria, edita e remove músicas, álbuns e artistas. Veja o [fluxo do admin](#contas-de-teste-e-fluxo-do-admin). |
+| O conteúdo removido continua no histórico | `felipe.costa@zovic.test` e `admin@zovic.test` | Toque uma música como o Felipe, remova-a como admin e volte ao `/historico` do Felipe: ela continua lá, como **Indisponível**, e some do catálogo. |
+| Dashboard | `admin@zovic.test` | **Painel de admin → Visão geral**: total de usuários e de reproduções, as 10 músicas mais tocadas e as reproduções por gênero. |
+| Mais de um admin | `admin@zovic.test` | **Painel de admin → Usuários**: a seção Admins já tem duas contas, e **Tornar admin** promove outra. |
 
 ## Dia a dia
 
@@ -219,5 +252,7 @@ Menor de idade só se cadastra por convite do plano familiar. Quem já tem assin
 | [Banco de dados](docs/banco-de-dados.md) | Migrations, Prisma, seed e como acessar o banco local e o de produção |
 | [Ambiente com Docker](docs/docker.md) | Como adicionar uma biblioteca, uma variável de ambiente ou um serviço |
 | [Servidor de produção](docs/servidor.md) | Como o servidor funciona e como operá-lo |
+| [Modelo de arquitetura (C4)](docs/arquitetura/README.md) | Os diagramas de contexto, de contêineres e de componentes da API |
 | [Modelo ER](docs/modelo-er.md) e [Models](docs/models.md) | O modelo de dados e as entidades do domínio |
+| [Uso de IA](docs/prompts/prompts.md) | Os prompts usados nas partes feitas com ajuda de IA |
 | [CLAUDE.md](CLAUDE.md) | Padrões de código, commits, branches, PRs e o board |
