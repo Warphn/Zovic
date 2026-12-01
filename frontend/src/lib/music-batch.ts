@@ -1,6 +1,27 @@
 // Cadastro de várias músicas de uma vez, como as faixas de um álbum (HU-41). Cada música usa a mesma
 // rota do cadastro avulso (POST /api/admin/musics), uma de cada vez.
 
+/** The API's limit (api/domain/shared/audio.ts), repeated here only to warn before uploading. */
+export const MAX_AUDIO_BYTES = 20 * 1024 * 1024
+
+/** What `trackProblem` needs from a track of the form. */
+export interface TrackCheck {
+  name: string
+  file: { size: number }
+  /** Null while the file is being read, or when it could not be read. */
+  duration: number | null
+  isReading: boolean
+}
+
+/** Why the track cannot be sent yet, shown next to it in the form; null when it is ready. */
+export function trackProblem(track: TrackCheck): string | null {
+  if (!track.name.trim()) return "Dê um nome para a faixa."
+  if (track.file.size > MAX_AUDIO_BYTES) return "O áudio pode ter no máximo 20 MB."
+  // A file the browser cannot read as audio, like a text file renamed to .mp3, has no duration
+  if (!track.isReading && track.duration === null) return "Não é um MP3 válido."
+  return null
+}
+
 /** "01 - Nome.mp3", "02. Nome.mp3", "3 Nome.mp3" e "04_Nome.mp3": o número da faixa e o separador. */
 const LEADING_TRACK_NUMBER = /^\d{1,3}(?:\s*[-.)_]\s*|\s+)/
 const FILE_EXTENSION = /\.[^.]+$/

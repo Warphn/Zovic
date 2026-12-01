@@ -32,7 +32,7 @@ Todo POST com cookie precisa do header `Origin`, que o navegador já manda. Essa
 ### Papel e maioridade
 
 - **Papel:** toda conta tem um papel em `user.role`, `assinante` (o padrão) ou `admin`. O visitante é quem não tem conta.
-- **Nenhuma rota muda o papel:** o cadastro ignora o campo e a rota `update-user` do Better Auth está desligada. O papel só muda com o `bun admin:promote <email>`, que recusa email inexistente, conta removida e a retirada do último admin ativo. A mudança vale na próxima requisição.
+- **Só um admin muda o papel:** o cadastro ignora o campo e a rota `update-user` do Better Auth está desligada. Um admin dá ou tira o papel pelo `PATCH /api/admin/users/:id/role` (HU-27), que é o que os botões "Tornar admin" e "Remover admin" do painel chamam. O primeiro admin de um banco novo sai do `bun admin:promote <email>`. Os dois caminhos recusam conta removida e a retirada do último admin ativo, e a mudança vale na próxima requisição.
 - **Maioridade:** a data de nascimento é obrigatória no cadastro e não pode ser trocada depois. O `get-session` devolve `user.isAdult`, que é `true` para quem já fez 18 anos no fuso de São Paulo (`api/domain/shared/age.ts`). Sem data de nascimento, o valor é `false`.
 
 ### Login no front
@@ -196,16 +196,18 @@ As rotas de `/api/admin/*` respondem 401 sem sessão e 403 para quem não é adm
 | Rota | O que faz |
 | --- | --- |
 | `GET /api/admin/stats` | Números do painel: usuários, reproduções, músicas mais tocadas e reproduções por gênero |
-| `GET /api/admin/users` e `POST /api/admin/users` | Lista todas as contas, inclusive as removidas, e cria uma conta com email, senha, data de nascimento e papel |
+| `GET /api/admin/users` e `POST /api/admin/users` | Lista todas as contas, inclusive as removidas, com o papel, a assinatura ativa (`subscription`: o tipo do plano e se a conta o gerencia, ou `null`) e as reproduções. O `POST` cria uma conta com email, senha, data de nascimento e papel. |
 | `DELETE /api/admin/users/:id` | Remove a conta com soft delete e derruba as sessões. Ninguém remove a própria conta nem o último admin ativo. |
+| `PATCH /api/admin/users/:id/role` | Dá (`{ "role": "admin" }`) ou tira (`{ "role": "assinante" }`) o papel de admin. Responde 204, 404 para conta inexistente ou removida e 409 quando a conta é o último admin ativo, mesmo que seja o próprio. |
 | `GET /api/admin/users/:id/plays` | As últimas 50 reproduções da conta |
 | `POST /api/admin/musics` | Cadastra uma música com o arquivo de áudio, em multipart (veja abaixo) |
 | `PATCH` e `DELETE` em `/api/admin/musics/:id` | Edita (nome, duração, artistas, gêneros, álbum e explícito) e remove músicas. O `PATCH` é em JSON e não troca o áudio. |
 | `POST /api/admin/albums` | Cria um álbum com a imagem de capa, em multipart: a parte `data` com `{ name, artistIds, year }` e a parte `cover` com a imagem |
 | `PUT /api/admin/albums/:id/cover` | Troca a capa, em multipart com a parte `cover`. A antiga só é apagada depois de salvar a nova. |
-| `PATCH` e `DELETE` em `/api/admin/albums/:id` | Edita (nome, artistas e ano, em JSON) e remove álbuns |
+| `PATCH` e `DELETE` em `/api/admin/albums/:id` | Edita (nome, artistas e ano, em JSON) e remove álbuns. Remover um álbum também remove as faixas dele (HU-29), com soft delete. |
 | `POST /api/admin/genres` | Cria um gênero, com nome e cor `#RRGGBB`. Um nome que já existe dá 409. |
-| `POST`, `PATCH` e `DELETE` em `/api/admin/artists` | Cria, renomeia e remove artistas. O nome é único entre os artistas ativos, sem diferenciar maiúsculas: criar ou renomear para um nome que já existe dá 409. Remover libera o nome. |
+| `POST`, `PATCH` e `DELETE` em `/api/admin/artists` | Cria, renomeia e remove artistas. O nome é único entre os artistas ativos, sem diferenciar maiúsculas: criar ou renomear para um nome que já existe dá 409. Remover libera o nome e também remove os álbuns e as músicas em que ele é o único artista ativo (HU-29); o que ele divide com outro artista ativo fica. |
+| `GET /api/admin/artists/:id/removal` | Prévia da remoção (HU-29): `{ "albums": 2, "musics": 14 }`, quantos álbuns e músicas sairiam junto com o artista. Não remove nada. 404 para artista inexistente ou removido. |
 | `PUT` e `DELETE` em `/api/admin/artists/:id/image` | Põe ou troca a foto do artista (multipart com a parte `image`) e tira a foto (HU-36) |
 | `GET /api/admin/comment-reports` | Os comentários ativos com pelo menos uma denúncia (HU-39), dos mais denunciados para os menos. Cada um traz o texto, o autor, a música e as denúncias, com o motivo e quem denunciou. |
 | `DELETE /api/admin/comments/:id` | Remove qualquer comentário (HU-23), com soft delete: ele some para todos, inclusive da lista de denúncias. O banco guarda a data e o admin que removeu (`comments.deleted_by`). |

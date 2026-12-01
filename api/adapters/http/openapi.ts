@@ -2016,7 +2016,8 @@ export const openApiDocument = {
       delete: {
         tags: ["Admin"],
         summary: "Remove um álbum",
-        description: "Soft delete: o álbum some das listas, e as músicas dele continuam no catálogo.",
+        description:
+          "Soft delete do álbum e das faixas dele (HU-29): as músicas do álbum também são removidas e somem do catálogo, da busca e das playlists. Os registros ficam no banco, com a data da remoção.",
         operationId: "deleteAlbum",
         security: [{ cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
@@ -2046,6 +2047,100 @@ export const openApiDocument = {
           "401": { $ref: "#/components/responses/Unauthenticated" },
           "403": { $ref: "#/components/responses/NotPlatformAdmin" },
           "409": { $ref: "#/components/responses/ArtistNameTaken" },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
+    "/api/admin/users": {
+      get: {
+        tags: ["Admin"],
+        summary: "Lista as contas (HU-26)",
+        description:
+          "Todas as contas, inclusive as removidas (no fim da lista), por nome. `q` filtra por nome ou email. Cada conta traz o papel, a assinatura ativa e as reproduções.",
+        operationId: "listUsers",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "q", in: "query", required: false, schema: { type: "string" }, example: "andrade" }],
+        responses: {
+          "200": {
+            description: "As contas",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    required: ["id", "name", "email", "role", "birthdate", "createdAt", "deletedAt", "plays", "lastPlayAt", "subscription"],
+                    properties: {
+                      id: { type: "integer", example: 4 },
+                      name: { type: "string", example: "Ana Andrade" },
+                      email: { type: "string", nullable: true, example: "ana.andrade@zovic.test" },
+                      role: { type: "string", enum: ["admin", "assinante"] },
+                      birthdate: { type: "string", format: "date", nullable: true, example: "1985-04-12" },
+                      createdAt: { type: "string", format: "date-time" },
+                      deletedAt: { type: "string", format: "date-time", nullable: true },
+                      plays: { type: "integer", description: "Reproduções da conta", example: 14 },
+                      lastPlayAt: { type: "string", format: "date-time", nullable: true },
+                      subscription: {
+                        type: "object",
+                        nullable: true,
+                        description: "O plano ativo; null sem assinatura",
+                        required: ["type", "isManager"],
+                        properties: {
+                          type: { type: "string", example: "Família" },
+                          isManager: { type: "boolean", description: "A conta gerencia o plano", example: true },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
+    "/api/admin/users/{id}/role": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Dá ou tira o papel de admin de uma conta (HU-27)",
+        description:
+          "`admin` dá acesso ao painel; `assinante` tira. A mudança vale na próxima requisição da pessoa. Pedir o papel que a conta já tem não muda nada. A plataforma nunca fica sem admin: tirar o papel do último admin ativo, inclusive o próprio, é recusado.",
+        operationId: "changeUserRole",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["role"],
+                properties: { role: { type: "string", enum: ["admin", "assinante"] } },
+              },
+              example: { role: "admin" },
+            },
+          },
+        },
+        responses: {
+          "204": { description: "Papel alterado" },
+          "400": { description: "Papel ausente ou inválido", content: { "application/json": { schema: { $ref: "#/components/schemas/FieldValidationError" } } } },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "404": {
+            description: "Conta inexistente ou removida",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "User not found") } },
+          },
+          "409": {
+            description: "A conta é o último admin ativo",
+            content: {
+              "application/json": {
+                schema: errorResponse("BUSINESS_RULE_ERROR", "The last platform admin cannot lose the admin role"),
+              },
+            },
+          },
           "500": { $ref: "#/components/responses/InternalError" },
         },
       },
@@ -2092,6 +2187,38 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/admin/artists/{id}/removal": {
+      get: {
+        tags: ["Admin"],
+        summary: "Prévia do que sai junto com o artista (HU-29)",
+        description:
+          "Quantos álbuns e quantas músicas o `DELETE /api/admin/artists/{id}` removeria junto com o artista: os álbuns e as músicas em que ele é o único artista ativo, e as faixas desses álbuns. Não remove nada. A tela usa para avisar o admin antes de confirmar.",
+        operationId: "previewArtistRemoval",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],
+        responses: {
+          "200": {
+            description: "As contagens",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["albums", "musics"],
+                  properties: { albums: { type: "integer", example: 2 }, musics: { type: "integer", example: 14 } },
+                },
+              },
+            },
+          },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { $ref: "#/components/responses/NotPlatformAdmin" },
+          "404": {
+            description: "Artista inexistente ou removido",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Artist not found") } },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/admin/artists/{id}": {
       patch: {
         tags: ["Admin"],
@@ -2117,7 +2244,8 @@ export const openApiDocument = {
       delete: {
         tags: ["Admin"],
         summary: "Remove um artista",
-        description: "Soft delete: o artista some das listas, e o nome dele fica livre para um novo cadastro.",
+        description:
+          "Soft delete do artista e do que é só dele (HU-29): os álbuns e as músicas em que ele é o único artista ativo também são removidos, e um álbum removido leva todas as faixas. O que ele divide com outro artista ativo continua no catálogo. O nome dele fica livre para um novo cadastro.",
         operationId: "deleteArtist",
         security: [{ cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }],

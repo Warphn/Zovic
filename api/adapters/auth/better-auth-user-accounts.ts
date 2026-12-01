@@ -48,6 +48,8 @@ export class BetterAuthUserAccounts implements UserAccounts {
       deletedAt: null,
       plays: 0,
       lastPlayAt: null,
+      // Conta recém-criada pelo painel ainda não tem plano
+      subscription: null,
     };
   }
 
@@ -65,6 +67,10 @@ export class BetterAuthUserAccounts implements UserAccounts {
       `SELECT count(*) FROM "user" WHERE role = 'admin' AND deleted_at IS NULL`,
     );
     return Number(rows[0]?.count ?? 0);
+  }
+
+  async changeRole(id: number, role: "admin" | "assinante"): Promise<void> {
+    await this.pool.query(`UPDATE "user" SET role = $1, updated_at = now() WHERE id = $2 AND deleted_at IS NULL`, [role, id]);
   }
 
   async remove(id: number): Promise<void> {

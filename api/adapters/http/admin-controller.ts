@@ -104,6 +104,7 @@ export interface AdminController {
   listUsers: RequestHandler;
   createUser: RequestHandler;
   removeUser: RequestHandler;
+  changeUserRole: RequestHandler;
   recentPlays: RequestHandler;
   createMusic: RequestHandler;
   updateMusic: RequestHandler;
@@ -118,6 +119,7 @@ export interface AdminController {
   createArtist: RequestHandler;
   renameArtist: RequestHandler;
   removeArtist: RequestHandler;
+  previewArtistRemoval: RequestHandler;
   listCommentReports: RequestHandler;
   removeComment: RequestHandler;
 }
@@ -140,6 +142,10 @@ export function makeAdminController(
     },
     removeUser: async (req, res) => {
       await users.remove(res.locals.userId, idParam(req));
+      res.sendStatus(204);
+    },
+    changeUserRole: async (req, res) => {
+      await users.changeRole(idParam(req), req.body.role);
       res.sendStatus(204);
     },
     recentPlays: async (req, res) => {
@@ -191,6 +197,9 @@ export function makeAdminController(
     removeArtist: async (req, res) => {
       await catalog.deleteArtist(idParam(req));
       res.sendStatus(204);
+    },
+    previewArtistRemoval: async (req, res) => {
+      res.json(await catalog.previewArtistRemoval(idParam(req)));
     },
     listCommentReports: async (_req, res) => {
       res.json(await queries.listReportedComments());

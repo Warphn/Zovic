@@ -20,6 +20,14 @@ export interface AdminUser {
   deletedAt: string | null
   plays: number
   lastPlayAt: string | null
+  /** The account's active plan (HU-26): "Individual" or "Família", and whether it manages the plan; null without one. */
+  subscription: { type: string; isManager: boolean } | null
+}
+
+/** What GET /admin/artists/:id/removal counts: the albums and musics that go along with the artist (HU-29). */
+export interface ArtistRemovalPreview {
+  albums: number
+  musics: number
 }
 
 export interface RecentPlay {
@@ -86,9 +94,6 @@ export interface AlbumInput {
   artistIds: number[]
   year: number
 }
-
-/** The API's limit (api/domain/shared/audio.ts), repeated here only to warn before uploading. */
-export const MAX_AUDIO_BYTES = 20 * 1024 * 1024
 
 /** POST /api/admin/musics is multipart: the fields as JSON in "data" and the MP3 in "audio". */
 export function musicFormData({ audio, ...fields }: NewMusicInput): FormData {
@@ -157,6 +162,8 @@ export const adminApi = {
   listUsers: (search?: string, signal?: AbortSignal) => request<AdminUser[]>(`/admin/users${q(search)}`, { signal }),
   createUser: (input: NewUser) => request<AdminUser>("/admin/users", json("POST", input)),
   removeUser: (id: number) => request<void>(`/admin/users/${id}`, { method: "DELETE" }),
+  changeUserRole: ({ id, role }: { id: number; role: AdminUser["role"] }) =>
+    request<void>(`/admin/users/${id}/role`, json("PATCH", { role })),
   recentPlays: (id: number, signal?: AbortSignal) => request<RecentPlay[]>(`/admin/users/${id}/plays`, { signal }),
 
   createMusic: (input: NewMusicInput) => request<unknown>("/admin/musics", { method: "POST", body: musicFormData(input) }),
@@ -175,6 +182,8 @@ export const adminApi = {
   createArtist: (name: string) => request<NamedItem>("/admin/artists", json("POST", { name })),
   renameArtist: (id: number, name: string) => request<NamedItem>(`/admin/artists/${id}`, json("PATCH", { name })),
   removeArtist: (id: number) => request<void>(`/admin/artists/${id}`, { method: "DELETE" }),
+  artistRemovalPreview: (id: number, signal?: AbortSignal) =>
+    request<ArtistRemovalPreview>(`/admin/artists/${id}/removal`, { signal }),
   /** Puts or replaces the artist's photo (HU-36), multipart with the image in "image". */
   changeArtistImage: (id: number, image: File) => {
     const form = new FormData()
@@ -197,6 +206,7 @@ export const adminKeys = {
   // The panel's music list keeps its own key: unlike the catalog cache it refreshes after plays
   musics: (search = "") => [...adminKeys.all, "musics", search.trim()] as const,
   commentReports: () => [...adminKeys.all, "comment-reports"] as const,
+  artistRemoval: (artistId: number) => [...adminKeys.all, "artist-removal", artistId] as const,
 }
 
 export function useAdminStats() {
@@ -253,6 +263,12 @@ export function useCreateUser() {
 export function useRemoveUser() {
   const invalidate = useInvalidate("users")
   return useMutation({ mutationFn: adminApi.removeUser, onSuccess: invalidate })
+}
+
+/** Gives or takes the admin role (HU-27). */
+export function useChangeUserRole() {
+  const invalidate = useInvalidate("users")
+  return useMutation({ mutationFn: adminApi.changeUserRole, onSuccess: invalidate })
 }
 
 /**
@@ -332,6 +348,17 @@ export function useRenameArtist() {
 export function useRemoveArtist() {
   const invalidate = useInvalidate("catalog")
   return useMutation({ mutationFn: adminApi.removeArtist, onSuccess: invalidate })
+}
+
+/** How many albums and musics would go along with the artist (HU-29); idle while `artistId` is null. */
+export function useArtistRemovalPreview(artistId: number | null) {
+  return useQuery({
+    queryKey: adminKeys.artistRemoval(artistId ?? 0),
+    queryFn: ({ signal }) => adminApi.artistRemovalPreview(artistId ?? 0, signal),
+    enabled: artistId !== null,
+    // Always counts again when the dialog opens: the catalog may have changed since
+    staleTime: 0,
+  })
 }
 
 /** Puts the artist's photo (a file) or takes it out (null). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { describePlanSize, formatPlanPrice, planType } from "./rules"
+import { formatPlanPrice, pricePerPerson, planType } from "./rules"
 
 describe("plan types", () => {
   it("shows the monthly price in reais", () => {
@@ -8,8 +8,8 @@ describe("plan types", () => {
     expect(formatPlanPrice(planType("family").price)).toBe("R$\u00a029,99")
   })
 
-  it("says how many people each plan holds", () => {
-    expect(describePlanSize(planType("individual"))).toBe("1 pessoa")
-    expect(describePlanSize(planType("family"))).toBe("Até 4 pessoas")
+  it("splits the family plan by its 4 people", () => {
+    expect(formatPlanPrice(pricePerPerson(planType("family")))).toBe("R$ 7,50")
+    expect(pricePerPerson(planType("individual"))).toBe(planType("individual").price)
   })
 })

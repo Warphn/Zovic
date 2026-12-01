@@ -1,0 +1,317 @@
+[
+  {
+    "music": "Ressaca",
+    "file": "ressaca.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Asfalto Molhado",
+    "file": "asfalto-molhado.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Farol Apagado",
+    "file": "farol-apagado.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Sal na Pele",
+    "file": "sal-na-pele.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Última Onda",
+    "file": "ultima-onda.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Café na Varanda",
+    "file": "cafe-na-varanda.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Rede de Dormir",
+    "file": "rede-de-dormir.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Janela Aberta",
+    "file": "janela-aberta.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Chuva de Caju",
+    "file": "chuva-de-caju.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Cantiga do Quintal",
+    "file": "cantiga-do-quintal.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Poeira Vermelha",
+    "file": "poeira-vermelha.mp3",
+    "seconds": 28
+  },
+  {
+    "music": "Porteira",
+    "file": "porteira.mp3",
+    "seconds": 36
+  },
+  {
+    "music": "Saudade de Ipê",
+    "file": "saudade-de-ipe.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Viola Cansada",
+    "file": "viola-cansada.mp3",
+    "seconds": 28
+  },
+  {
+    "music": "Lua no Curral",
+    "file": "lua-no-curral.mp3",
+    "seconds": 36
+  },
+  {
+    "music": "Pulso",
+    "file": "pulso.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Estática",
+    "file": "estatica.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Metrô 3h",
+    "file": "metro-3h.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Néon",
+    "file": "neon.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Fim de Pista",
+    "file": "fim-de-pista.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Quebrada Sincera",
+    "file": "quebrada-sincera.mp3",
+    "seconds": 32
+  },
+  {
+    "music": "Caderno de Rima",
+    "file": "caderno-de-rima.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Busão Lotado",
+    "file": "busao-lotado.mp3",
+    "seconds": 33
+  },
+  {
+    "music": "Laje",
+    "file": "laje.mp3",
+    "seconds": 32
+  },
+  {
+    "music": "Microfone Aberto",
+    "file": "microfone-aberto.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Remetente",
+    "file": "remetente.mp3",
+    "seconds": 33
+  },
+  {
+    "music": "Papel Dobrado",
+    "file": "papel-dobrado.mp3",
+    "seconds": 32
+  },
+  {
+    "music": "Selo Azul",
+    "file": "selo-azul.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Endereço Antigo",
+    "file": "endereco-antigo.mp3",
+    "seconds": 33
+  },
+  {
+    "music": "Pós-escrito",
+    "file": "pos-escrito.mp3",
+    "seconds": 32
+  },
+  {
+    "music": "Domingo Lento",
+    "file": "domingo-lento.mp3",
+    "seconds": 36
+  },
+  {
+    "music": "Maresia",
+    "file": "maresia.mp3",
+    "seconds": 35
+  },
+  {
+    "music": "Contraponto",
+    "file": "contraponto.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Sétima Menor",
+    "file": "setima-menor.mp3",
+    "seconds": 36
+  },
+  {
+    "music": "Ipanema às Seis",
+    "file": "ipanema-as-seis.mp3",
+    "seconds": 35
+  },
+  {
+    "music": "Tamborzão",
+    "file": "tamborzao.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Paredão",
+    "file": "paredao.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Passinho Novo",
+    "file": "passinho-novo.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Chama no Grave",
+    "file": "chama-no-grave.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Fim de Semana",
+    "file": "fim-de-semana.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Lâmpada",
+    "file": "lampada.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Amplificador",
+    "file": "amplificador.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Vizinho Reclamou",
+    "file": "vizinho-reclamou.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Pirilampo",
+    "file": "pirilampo.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Fita Cassete",
+    "file": "fita-cassete.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Equinócio",
+    "file": "equinocio.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Órbita",
+    "file": "orbita.mp3",
+    "seconds": 33
+  },
+  {
+    "music": "Eclipse",
+    "file": "eclipse.mp3",
+    "seconds": 32
+  },
+  {
+    "music": "Aurora",
+    "file": "aurora.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Meio-dia",
+    "file": "meio-dia.mp3",
+    "seconds": 33
+  },
+  {
+    "music": "Pagode no Quintal",
+    "file": "pagode-no-quintal.mp3",
+    "seconds": 28
+  },
+  {
+    "music": "Cavaco Choroso",
+    "file": "cavaco-choroso.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Feijoada",
+    "file": "feijoada.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Pandeiro de Couro",
+    "file": "pandeiro-de-couro.mp3",
+    "seconds": 28
+  },
+  {
+    "music": "Roda Aberta",
+    "file": "roda-aberta.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Ponte",
+    "file": "ponte.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Abraço",
+    "file": "abraco.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Encruzilhada",
+    "file": "encruzilhada.mp3",
+    "seconds": 31
+  },
+  {
+    "music": "Mesa Posta",
+    "file": "mesa-posta.mp3",
+    "seconds": 30
+  },
+  {
+    "music": "Despedida",
+    "file": "despedida.mp3",
+    "seconds": 29
+  },
+  {
+    "music": "Lago Parado",
+    "file": "lago-parado.mp3",
+    "seconds": 34
+  },
+  {
+    "music": "Pedra na Água",
+    "file": "pedra-na-agua.mp3",
+    "seconds": 33
+  },
+  {
+    "music": "Margem",
+    "file": "margem.mp3",
+    "seconds": 32
+  }
+]

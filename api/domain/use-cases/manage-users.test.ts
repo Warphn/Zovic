@@ -31,6 +31,7 @@ class InMemoryAccounts implements UserAccounts {
       deletedAt: null,
       plays: 0,
       lastPlayAt: null,
+      subscription: null,
     };
   }
 
@@ -40,6 +41,11 @@ class InMemoryAccounts implements UserAccounts {
 
   async countActiveAdmins(): Promise<number> {
     return this.items.filter((account) => account.role === "admin" && !account.deletedAt).length;
+  }
+
+  async changeRole(id: number, role: Account["role"]): Promise<void> {
+    const account = this.items.find((item) => item.id === id);
+    if (account) account.role = role;
   }
 
   async remove(id: number): Promise<void> {
@@ -99,5 +105,54 @@ describe("ManageUsers", () => {
 
     expect(await rejection(users.remove(1, 2))).toBeInstanceOf(NotFoundError);
     expect(await rejection(users.remove(1, 99))).toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("ManageUsers.changeRole (HU-27)", () => {
+  it("critério 1: promove um assinante a admin", async () => {
+    const { accounts, users } = await setup(["admin", "assinante"]);
+
+    await users.changeRole(2, "admin");
+
+    expect(accounts.items[1]?.role).toBe("admin");
+  });
+
+  it("critério 2: tira o papel de outro admin quando há dois", async () => {
+    const { accounts, users } = await setup(["admin", "admin"]);
+
+    await users.changeRole(2, "assinante");
+
+    expect(accounts.items[1]?.role).toBe("assinante");
+  });
+
+  it("critério 3: recusa que o único admin tire o próprio papel", async () => {
+    const { accounts, users } = await setup(["admin", "assinante"]);
+
+    expect(await rejection(users.changeRole(1, "assinante"))).toBeInstanceOf(BusinessRuleError);
+    expect(accounts.items[0]?.role).toBe("admin");
+  });
+
+  it("deixa um admin tirar o próprio papel quando sobra outro", async () => {
+    const { accounts, users } = await setup(["admin", "admin"]);
+
+    await users.changeRole(1, "assinante");
+
+    expect(await accounts.countActiveAdmins()).toBe(1);
+  });
+
+  it("pedir o papel que a conta já tem não muda nada", async () => {
+    const { accounts, users } = await setup(["admin"]);
+
+    await users.changeRole(1, "admin");
+
+    expect(accounts.items[0]?.role).toBe("admin");
+  });
+
+  it("conta inexistente ou removida dá 404", async () => {
+    const { users } = await setup(["admin", "assinante"]);
+    await users.remove(1, 2);
+
+    expect(await rejection(users.changeRole(2, "admin"))).toBeInstanceOf(NotFoundError);
+    expect(await rejection(users.changeRole(99, "admin"))).toBeInstanceOf(NotFoundError);
   });
 });

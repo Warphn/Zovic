@@ -23,4 +23,18 @@ export class ManageUsers {
     }
     await this.accounts.remove(userId);
   }
+
+  /** Dá ou tira o papel de admin (HU-27). Pedir o papel que a conta já tem não muda nada. */
+  async changeRole(userId: number, role: "admin" | "assinante"): Promise<void> {
+    const user = await this.accounts.find(userId);
+    if (!user || user.deletedAt) {
+      throw new NotFoundError("User not found");
+    }
+    if (user.role === role) return;
+    // A plataforma nunca fica sem admin ativo, nem quando o único admin tira o próprio papel.
+    if (user.role === "admin" && (await this.accounts.countActiveAdmins()) <= 1) {
+      throw new BusinessRuleError("The last platform admin cannot lose the admin role");
+    }
+    await this.accounts.changeRole(userId, role);
+  }
 }

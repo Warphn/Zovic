@@ -29,10 +29,11 @@ export const PLAN_TYPES: readonly PlanType[] = [
     name: "Família",
     price: 29.99,
     userAmount: 4,
+    // What sells the plan first, the differentiator last, where it is remembered
     perks: [
       "Até 4 pessoas, cada uma com o próprio perfil",
-      "Menores de 18 anos entram com conta infantil",
       "Quem assina gerencia quem entra e sai",
+      "Conta infantil sem conteúdo explícito para menores de 18 anos",
     ],
   },
 ]
@@ -44,9 +45,9 @@ export function formatPlanPrice(value: number): string {
   return price.format(value)
 }
 
-/** "1 pessoa", "Até 4 pessoas". */
-export function describePlanSize(plan: PlanType): string {
-  return plan.userAmount === 1 ? "1 pessoa" : `Até ${plan.userAmount} pessoas`
+/** What each person pays when the plan is full: the family plan split by its 4 people. */
+export function pricePerPerson(plan: PlanType): number {
+  return plan.price / plan.userAmount
 }
 
 export function planType(id: PlanTypeId): PlanType {

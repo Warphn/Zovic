@@ -5,9 +5,10 @@ import { Loading, Notice, Section } from "@/components/admin/panel"
 import { ArtistPhoto } from "@/components/artist-photo"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useCreateArtist, useRemoveArtist, useRenameArtist, useSetArtistImage } from "@/lib/api/admin"
+import { useArtistRemovalPreview, useCreateArtist, useRemoveArtist, useRenameArtist, useSetArtistImage } from "@/lib/api/admin"
 import type { Artist } from "@/lib/api/catalog"
 import { apiErrorMessage } from "@/lib/api/client"
+import { artistRemovalWarning } from "@/lib/catalog-removal"
 import { COVER_ACCEPT, coverSizeError } from "@/lib/cover-image"
 import { ConfirmDialog } from "./confirm-dialog"
 
@@ -23,6 +24,7 @@ export function ArtistsSection({ artists, error }: { artists: Artist[] | null; e
   const [newName, setNewName] = React.useState("")
   const [editing, setEditing] = React.useState<{ id: number; name: string } | null>(null)
   const [removing, setRemoving] = React.useState<Artist | null>(null)
+  const removalPreview = useArtistRemovalPreview(removing?.id ?? null)
   const [actionError, setActionError] = React.useState<string | null>(null)
   const [filter, setFilter] = React.useState("")
 
@@ -54,7 +56,7 @@ export function ArtistsSection({ artists, error }: { artists: Artist[] | null; e
   return (
     <Section
       title="Artistas"
-      description="Renomear um artista muda o nome em todas as músicas dele. A foto (JPEG, PNG ou WebP, até 2 MB) aparece na página do artista e na busca."
+      description="Renomear um artista muda o nome em todas as músicas dele. A foto (JPEG, PNG ou WebP, até 2 MB) aparece na página do artista e na busca. Remover um artista também remove os álbuns e as músicas que são só dele."
     >
       <input
         ref={photoInputRef}
@@ -134,7 +136,16 @@ export function ArtistsSection({ artists, error }: { artists: Artist[] | null; e
       </div>
       <ConfirmDialog
         title={`Remover ${removing?.name}?`}
-        description="O artista some das listas de escolha. As músicas que já estão ligadas a ele continuam como estão."
+        description="O artista some das listas, da busca e da página dele. Os registros ficam guardados, e o histórico mostra as músicas removidas como indisponíveis."
+        warning={
+          removalPreview.isError
+            ? `Não deu para contar o que sai junto: ${apiErrorMessage(removalPreview.error)}`
+            : removalPreview.data
+              ? artistRemovalWarning(removalPreview.data)
+              : "Contando os álbuns e as músicas que saem junto…"
+        }
+        // Only confirms once the admin has seen what goes along
+        isConfirmDisabled={!removalPreview.data}
         confirmLabel="Remover artista"
         open={removing !== null}
         onClose={() => setRemoving(null)}

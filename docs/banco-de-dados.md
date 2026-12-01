@@ -24,6 +24,7 @@ Os comandos `bun run` rodam em `api/`, e os `docker compose` na raiz. Todos prec
 | `bun run db:seed` | Apaga o banco local e insere os dados de teste |
 | `bun run db:seed --env=prod` | Insere só os dados reais, sem apagar nada |
 | `docker compose exec db psql -U zovic -d zovic` | Abre o `psql` no banco local |
+| `bun db:dump` (na raiz) | Grava o banco local em `db/dump/zovic.sql` (veja [Dump](#dump)) |
 | `docker compose down -v` | Apaga o banco local. O próximo `bun start` o recria e reaplica todas as migrations. |
 
 ## Migrations (Flyway)
@@ -110,11 +111,12 @@ Os seeders `ALL` e `PROD` comparam pelo nome e **nunca apagam**: um item tirado 
 | --- | --- | --- |
 | Tipos de plano | `ALL` | Os tipos do produto, com preço e limite de pessoas: Individual com 1 e Família com 4 (`plan-types.ts`) |
 | Gêneros | `ALL` | Os gêneros do produto, com cor (`genres.ts`) |
-| Usuários | `LOCAL` | Usuários fictícios, alguns removidos. Todos entram com `nome.sobrenome@zovic.test` e a senha `zovic123`. |
-| Planos | `LOCAL` | Todo usuário em ao menos um plano, e todo plano com titular e dentro do limite do tipo (4 pessoas no Família, 1 no Individual) |
-| Catálogo | `LOCAL` | Artistas, álbuns (cada um com o ano) e músicas fictícios, com participações e um álbum em parceria (`catalog-data.ts`). As músicas do seed não têm arquivo de áudio, e os álbuns não têm capa. |
+| Usuários | `LOCAL` | Usuários fictícios, alguns removidos. Todos entram com `nome.sobrenome@zovic.test` e a senha `zovic123`. A Úrsula Pires fica sem assinatura, como uma conta recém-cadastrada (`withoutPlan` em `users.ts`). |
+| Planos | `LOCAL` | Todo usuário em ao menos um plano, menos os marcados com `withoutPlan`, e todo plano com titular e dentro do limite do tipo (4 pessoas no Família, 1 no Individual). O seed para se uma conta marcada como sem plano estiver em algum. |
+| Catálogo | `LOCAL` | Artistas, álbuns (cada um com o ano) e músicas fictícios, com participações e um álbum em parceria (`catalog-data.ts`). Os álbuns não têm capa. |
+| Áudios de demonstração | `LOCAL` | Toda música do catálogo ganha a sua faixa sintética de `db/dump/audio/`, com a duração do arquivo, pelo manifesto `db/dump/audio/faixas.json` (`demo-audio.ts`). O seed para se uma música ficar sem áudio. Ele grava só o nome do arquivo: o `bun db:audio`, que o `bun start` roda depois do seed LOCAL, copia os MP3 para a API. |
 | Playlists | `LOCAL` | Playlists públicas e privadas, todas com admin |
-| Interações | `LOCAL` | Músicas salvas, avaliações, comentários e eventos. `musics.rating` recebe a média das avaliações ativas. |
+| Interações | `LOCAL` | Músicas salvas, avaliações, comentários e eventos. `musics.rating` recebe a média das avaliações ativas. A conta sem plano só tem cadastro e login, porque não acessa o catálogo. |
 | Admin padrão | `LOCAL` | `admin@zovic.test`, senha `admin`, sem plano. A senha é curta demais para o cadastro e só funciona porque o hash é gravado direto. |
 | Totais do sistema | `ALL` | Recalcula a `system_data` a partir do banco |
 
@@ -138,6 +140,36 @@ docker compose exec db psql -U zovic -d zovic
 No `psql`, `\dt` lista as tabelas, `\d musics` mostra a estrutura de uma tabela e `\q` sai.
 
 Numa interface gráfica (DBeaver, DataGrip, PhpStorm ou TablePlus), conecte em `localhost:5432`, banco `zovic`, usuário `zovic` e senha `zovic`, os valores do `.env`. No PhpStorm, se as tabelas não aparecerem, abra **Properties → Schemas** na conexão e marque `public`.
+
+## Dump
+
+O `db/dump/zovic.sql` é o banco local inteiro em SQL: o schema depois da última migration e os dados do seed LOCAL. É o banco entregue à disciplina (#104), e serve para subir o Zovic sem rodar o seed.
+
+**Gerar de novo**, depois de uma migration nova ou de uma mudança no seed, na raiz:
+
+```bash
+docker compose up flyway
+bun run --cwd api db:seed
+bun db:dump
+```
+
+O seed apaga o banco local antes, para o dump sair só com os dados de teste, sem o que você criou testando.
+
+O `db:dump` roda o `pg_dump` dentro do container `db`, com `--no-owner` e `--no-privileges`, para o arquivo subir em qualquer usuário do Postgres. Ele lê o usuário e o banco do próprio container, então o comando não tem senha.
+
+**Restaurar** num banco local vazio, na raiz:
+
+```bash
+docker compose down -v
+docker compose up -d db
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/dump/zovic.sql
+```
+
+O dump já tem o histórico do Flyway, então o `docker compose up flyway` seguinte não reaplica nada. O `down -v` apaga o banco local atual.
+
+O dump guarda o nome do arquivo de áudio de cada música, mas não o arquivo. Depois de restaurar, rode `bun db:audio` na raiz, com a API no ar, para copiar as faixas de demonstração para o volume `audio` dela. O passo a passo completo para quem vai avaliar o projeto está em [Rodar a partir do dump](../README.md#rodar-a-partir-do-dump).
+
+**Faixas de demonstração.** Os MP3 de `db/dump/audio/` são sintéticos e gerados por `bun scripts/demo-audio.ts`, que precisa do ffmpeg. Ele gera uma faixa para cada música de `catalog-data.ts`, com o estilo do gênero do álbum, e grava o manifesto `faixas.json` com o arquivo e a duração de cada uma. O resultado é sempre o mesmo. Depois de mudar o catálogo, rode o script de novo antes do seed.
 
 ## Banco de produção
 

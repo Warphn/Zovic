@@ -29,6 +29,14 @@ class InMemoryMusics implements MusicRepository {
   async findByIds(ids: number[]): Promise<Music[]> {
     return ids.flatMap((id) => this.items.get(id) ?? []);
   }
+
+  async findActiveByAlbum(albumId: number): Promise<Music[]> {
+    return [...this.items.values()].filter((music) => music.albumId === albumId);
+  }
+
+  async findActiveByArtist(artistId: number): Promise<Music[]> {
+    return [...this.items.values()].filter((music) => music.artistIds.includes(artistId));
+  }
 }
 
 function makeMusic(id: number, isExplicit = false): Music {

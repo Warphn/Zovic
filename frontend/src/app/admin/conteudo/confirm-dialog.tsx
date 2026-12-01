@@ -9,14 +9,20 @@ import { apiErrorMessage } from "@/lib/api/client"
 export function ConfirmDialog({
   title,
   description,
+  warning,
   confirmLabel,
+  isConfirmDisabled = false,
   open,
   onClose,
   onConfirm,
 }: {
   title: string
   description: string
+  /** What else the action takes along, shown before the buttons (HU-29). */
+  warning?: string | null
   confirmLabel: string
+  /** Keeps the confirm button off, like while the warning is still loading. */
+  isConfirmDisabled?: boolean
   open: boolean
   onClose: () => void
   onConfirm: () => Promise<void>
@@ -36,6 +42,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {warning && <Notice tone="info">{warning}</Notice>}
         {error && <Notice>{error}</Notice>}
         <DialogFooter>
           <Button variant="ghost" size="lg" onClick={close}>
@@ -44,7 +51,7 @@ export function ConfirmDialog({
           <Button
             variant="destructive"
             size="lg"
-            disabled={saving}
+            disabled={saving || isConfirmDisabled}
             onClick={async () => {
               setSaving(true)
               try {

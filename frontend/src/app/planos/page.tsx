@@ -1,19 +1,17 @@
 "use client"
 
-import { CheckIcon } from "@/components/icons"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Notice } from "@/components/ui/notice"
 import Header from "@/components/header"
-import { Badge } from "@/components/ui/badge"
+import { PlanCard } from "@/components/plan/plan-card"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { safeRedirectPath } from "@/lib/auth/validation"
 import { apiErrorMessage } from "@/lib/api/client"
 import { useSubscribe, useSubscription } from "@/lib/api/subscriptions"
 import { formatPlanPrice, PLAN_TYPES, type PlanType } from "@/lib/subscription/rules"
-import { cn } from "@/lib/utils"
 
 function PlansContent() {
   const router = useRouter()
@@ -58,62 +56,35 @@ function PlansContent() {
         {PLAN_TYPES.map((plan) => {
           const current = subscription?.kind === plan.id
           return (
-            <section
-              key={plan.id}
-              aria-labelledby={`plan-${plan.id}`}
-              className={cn(
-                "flex flex-col rounded-2xl bg-surface/70 p-6",
-                current && "ring-2 ring-[var(--color-red)]"
+            <PlanCard key={plan.id} plan={plan} isCurrent={current}>
+              {isPending ? null : !account ? (
+                <Link
+                  href={`/cadastro?next=${encodeURIComponent("/planos")}`}
+                  className="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
+                >
+                  Criar conta para assinar
+                </Link>
+              ) : current ? (
+                <Link
+                  href="/meu-plano"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-md border border-border text-sm font-semibold hover:bg-muted/30"
+                >
+                  Gerenciar plano
+                </Link>
+              ) : (
+                <Button
+                  size="lg"
+                  className="h-9 w-full text-sm font-semibold"
+                  disabled={!account.isAdult || Boolean(subscription) || isError}
+                  onClick={() => {
+                    subscribe.reset()
+                    setChoosing(plan)
+                  }}
+                >
+                  Assinar {plan.name}
+                </Button>
               )}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 id={`plan-${plan.id}`} className="text-lg font-medium">
-                  {plan.name}
-                </h2>
-                {current && <Badge className="text-[10px]">Seu plano</Badge>}
-              </div>
-              <p className="mt-3">
-                <span className="text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatPlanPrice(plan.price)}</span>
-                <span className="text-sm text-muted-foreground"> /mês</span>
-              </p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-sm">
-                {plan.perks.map((perk) => (
-                  <li key={perk} className="flex gap-2">
-                    <CheckIcon size={16} className="mt-0.5 text-primary" />
-                    {perk}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6">
-                {isPending ? null : !account ? (
-                  <Link
-                    href={`/cadastro?next=${encodeURIComponent("/planos")}`}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
-                  >
-                    Criar conta para assinar
-                  </Link>
-                ) : current ? (
-                  <Link
-                    href="/meu-plano"
-                    className="inline-flex h-9 w-full items-center justify-center rounded-md border border-border text-sm font-semibold hover:bg-muted/30"
-                  >
-                    Gerenciar plano
-                  </Link>
-                ) : (
-                  <Button
-                    size="lg"
-                    className="h-9 w-full text-sm font-semibold"
-                    disabled={!account.isAdult || Boolean(subscription) || isError}
-                    onClick={() => {
-                      subscribe.reset()
-                      setChoosing(plan)
-                    }}
-                  >
-                    Assinar {plan.name}
-                  </Button>
-                )}
-              </div>
-            </section>
+            </PlanCard>
           )
         })}
       </div>

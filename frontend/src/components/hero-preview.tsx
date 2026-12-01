@@ -21,7 +21,7 @@ export default function HeroPreview({ className }: { className?: string }) {
       // The playlist color is the accent inside the preview, as on its page
       style={getPlaylistAccentStyle(PLAYLIST.color)}
       className={cn(
-        "relative rounded-2xl border border-ink/10 bg-surface p-6 shadow-[0_1px_2px_rgba(23,21,18,0.06),0_24px_48px_-24px_rgba(23,21,18,0.35)] sm:p-8",
+        "relative -rotate-2 border border-ink/15 bg-surface p-6 shadow-[2px_3px_0_rgba(23,21,18,0.18)] sm:p-8",
         className
       )}
     >
@@ -33,8 +33,9 @@ export default function HeroPreview({ className }: { className?: string }) {
         width={1008}
         height={509}
         priority
-        className="pointer-events-none absolute right-8 bottom-full h-20 w-auto translate-y-[30%] select-none sm:h-24"
+        className="sticker pointer-events-none absolute right-8 bottom-full h-20 w-auto translate-y-[30%] rotate-3 select-none sm:h-24"
       />
+      <span aria-hidden="true" className="tape -top-3 left-8 -rotate-6" />
 
       {/* Sleeve and title */}
       <div className="flex items-end gap-6">

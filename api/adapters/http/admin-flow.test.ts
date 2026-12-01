@@ -60,6 +60,11 @@ function putCover(cookie: string, albumId: number, cover: Uint8Array) {
   return fetch(`${url}/api/admin/albums/${albumId}/cover`, { method: "PUT", headers: { Origin: ORIGIN, Cookie: cookie }, body: form });
 }
 
+/** Quantas músicas o banco tem, inclusive as removidas. */
+async function countMusics(): Promise<number> {
+  return Number((await pool.query<{ count: string }>("SELECT count(*) FROM musics")).rows[0]!.count);
+}
+
 /** Quantos arquivos o armazenamento de teste tem agora. */
 async function storedFiles(): Promise<number> {
   return (await readdir(audioDir)).length;
@@ -139,7 +144,7 @@ afterAll(async () => {
 });
 
 describe("acesso ao painel", () => {
-  it("sem sessão responde 401 e assinante responde 403", async () => {
+  it("HU-30, critério 3: sem sessão responde 401 e assinante responde 403", async () => {
     expect((await call("/admin/stats", null)).status).toBe(401);
 
     const res = await call("/admin/stats", userCookie);
@@ -158,6 +163,19 @@ describe("acesso ao painel", () => {
 });
 
 describe("contas", () => {
+  it("HU-26, critério 1: a lista mostra nome, email, papel e assinatura", async () => {
+    const account = await signUp("listada");
+    const findListed = async () =>
+      (await json<{ id: number; name: string; email: string; role: string; subscription: unknown }[]>(
+        await call(`/admin/users?q=${encodeURIComponent(account.email)}`, adminCookie),
+      )).find((user) => user.id === account.id);
+
+    expect(await findListed()).toMatchObject({ name: `${PREFIX} listada`, email: account.email, role: "assinante", subscription: null });
+
+    await subscribeAccount(url, account.cookie);
+    expect((await findListed())?.subscription).toEqual({ type: "Individual", isManager: true });
+  });
+
   it("o admin cria uma conta que já consegue entrar com a senha definida", async () => {
     const address = email("criada");
     const res = await call("/admin/users", adminCookie, {
@@ -194,6 +212,42 @@ describe("contas", () => {
 
     const users = await json<{ id: number; deletedAt: string | null }[]>(await call(`/admin/users?q=removido`, adminCookie));
     expect(users.find((user) => user.id === target.id)?.deletedAt).toEqual(expect.any(String));
+  });
+});
+
+function changeRole(userId: number, role: string, cookie: string | null = adminCookie) {
+  return call(`/admin/users/${userId}/role`, cookie, { method: "PATCH", body: { role } });
+}
+
+// O critério 3 (o único admin não tira o próprio papel) fica no teste do domínio: o banco de teste tem os admins do seed.
+describe("papel de admin (HU-27)", () => {
+  it("critérios 1 e 2: o promovido passa a ver o painel, e perde o acesso quando outro admin tira o papel", async () => {
+    const promoted = await signUp("promovido");
+    expect((await call("/admin/stats", promoted.cookie)).status).toBe(403);
+
+    expect((await changeRole(promoted.id, "admin")).status).toBe(204);
+    expect((await call("/admin/stats", promoted.cookie)).status).toBe(200);
+    const listed = await json<{ id: number; role: string }[]>(await call(`/admin/users?q=promovido`, adminCookie));
+    expect(listed.find((user) => user.id === promoted.id)?.role).toBe("admin");
+
+    expect((await changeRole(promoted.id, "assinante")).status).toBe(204);
+    expect((await call("/admin/stats", promoted.cookie)).status).toBe(403);
+  });
+
+  it("critério 4: quem não é admin recebe 403 ao chamar a rota", async () => {
+    const target = await signUp("alvo");
+
+    expect((await changeRole(target.id, "admin", userCookie)).status).toBe(403);
+    expect((await changeRole(target.id, "admin", null)).status).toBe(401);
+  });
+
+  it("recusa papel inválido e conta inexistente ou removida", async () => {
+    const removed = await signUp("papel-removido");
+    expect((await call(`/admin/users/${removed.id}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+
+    expect((await changeRole(removed.id, "dono")).status).toBe(400);
+    expect((await changeRole(removed.id, "admin")).status).toBe(404);
+    expect((await changeRole(999_999_999, "admin")).status).toBe(404);
   });
 });
 
@@ -244,11 +298,37 @@ describe("catálogo e reproduções", () => {
     expect((await call(`/admin/musics/${musicId}`, userCookie, { method: "PATCH", body: { name: "Invadida" } })).status).toBe(403);
   });
 
-  it("reprodução entra nas estatísticas por música, por gênero e nas recentes do usuário", async () => {
+  it("HU-30, critério 1: o painel traz usuários, catálogo, reproduções por música e por gênero", async () => {
+    const res = await call("/admin/stats", adminCookie);
+    expect(res.status).toBe(200);
+    const stats = await json<{
+      users: { active: number };
+      catalog: { musics: number };
+      byContent: unknown[];
+      byGenre: { genreId: number }[];
+    }>(res);
+
+    expect(stats.users.active).toBeGreaterThan(0);
+    expect(stats.catalog.musics).toBeGreaterThan(0);
+    expect(Array.isArray(stats.byContent)).toBe(true);
+    // Todo gênero ativo aparece, mesmo sem reprodução
+    expect(stats.byGenre.some((genre) => genre.genreId === genreId)).toBe(true);
+  });
+
+  it("HU-30, critério 2: reprodução entra nas estatísticas por música, por gênero e nas recentes do usuário", async () => {
+    const playsOfMusic = async () =>
+      (await json<{ id: number; plays: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, adminCookie))).find(
+        (music) => music.id === musicId,
+      )?.plays;
+    const musicPlaysBefore = await playsOfMusic();
+
     const listener = await signUp("ouvinte");
     await subscribeAccount(url, listener.cookie);
     expect((await call(`/musics/${musicId}/plays`, listener.cookie, { method: "POST" })).status).toBe(204);
     expect((await call(`/musics/${musicId}/plays`, listener.cookie, { method: "POST" })).status).toBe(204);
+
+    // O ranking do painel só traz as 10 mais tocadas, então a contagem da música é conferida na lista do catálogo
+    expect(await playsOfMusic()).toBe((musicPlaysBefore ?? 0) + 2);
 
     const stats = await json<{
       byContent: { musicId: number; plays: number }[];
@@ -382,6 +462,41 @@ describe("cadastro de música com áudio e álbuns", () => {
     expect(await storedFiles()).toBe(before);
   });
 
+  it("HU-28, critério 2: sem título, responde 400, não cria a música nem grava arquivo", async () => {
+    const before = await storedFiles();
+    const musicsBefore = await countMusics();
+
+    for (const name of ["", "   "]) {
+      const res = await postMusic(adminCookie, { ...musicData(), name }, audioPart());
+      expect(res.status).toBe(400);
+    }
+    const withoutName = { duration: 180, artistIds: [artistId] };
+    expect((await postMusic(adminCookie, withoutName, audioPart())).status).toBe(400);
+
+    expect(await storedFiles()).toBe(before);
+    expect(await countMusics()).toBe(musicsBefore);
+  });
+
+  it("HU-28, critério 4: o ano corrigido do álbum aparece na ficha das músicas dele", async () => {
+    const album = await json<{ id: number }>(
+      await postAlbum(adminCookie, { name: `${PREFIX} ano errado`, artistIds: [artistId], year: 2009 }),
+    );
+    created.album.push(album.id);
+    const music = await json<{ id: number }>(
+      await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} faixa do ano`, albumId: album.id }, audioPart()),
+    );
+    created.musics.push(music.id);
+
+    expect((await call(`/admin/albums/${album.id}`, adminCookie, { method: "PATCH", body: { year: 2011 } })).status).toBe(200);
+
+    const musics = await json<{ id: number; album: { id: number; year: number } | null }[]>(
+      await call(`/musics?q=${encodeURIComponent(`${PREFIX} faixa do ano`)}`, userCookie),
+    );
+    expect(musics.find((listed) => listed.id === music.id)?.album).toMatchObject({ id: album.id, year: 2011 });
+    const albums = await json<{ id: number; year: number }[]>(await call("/albums", userCookie));
+    expect(albums.find((listed) => listed.id === album.id)?.year).toBe(2011);
+  });
+
   it("sem a parte data, responde 400 de validação", async () => {
     const res = await postMusic(adminCookie, undefined, audioPart());
     expect(res.status).toBe(400);
@@ -444,6 +559,63 @@ describe("cadastro de música com áudio e álbuns", () => {
     const listed = await json<{ id: number; musicCount: number }[]>(await call("/albums", userCookie));
 
     expect(listed.find((item) => item.id === album.id)?.musicCount).toBe(1);
+  });
+
+  it("HU-29, critério 4: álbum removido some com as faixas para quem navega pelo artista", async () => {
+    const album = await json<{ id: number }>(
+      await postAlbum(adminCookie, { name: `${PREFIX} removido com faixas`, artistIds: [artistId], year: 2015 }),
+    );
+    created.album.push(album.id);
+    const trackIds: number[] = [];
+    for (const name of ["abertura", "final"]) {
+      const music = await json<{ id: number }>(
+        await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} ${name}`, albumId: album.id }, audioPart()),
+      );
+      created.musics.push(music.id);
+      trackIds.push(music.id);
+    }
+
+    expect((await call(`/admin/albums/${album.id}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+
+    // A página do artista monta os álbuns e as músicas a partir destas duas listas
+    const albums = await json<{ id: number }[]>(await call("/albums", userCookie));
+    const musics = await json<{ id: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, userCookie));
+    expect(albums.some((listed) => listed.id === album.id)).toBe(false);
+    expect(musics.filter((listed) => trackIds.includes(listed.id))).toEqual([]);
+
+    const stored = await pool.query<{ deleted_at: Date | null }>(`SELECT deleted_at FROM musics WHERE id = ANY($1)`, [trackIds]);
+    expect(stored.rows.map((row) => row.deleted_at)).toEqual([expect.any(Date), expect.any(Date)]);
+  });
+
+  it("HU-29: a prévia avisa o que sai, e o artista removido leva só as músicas exclusivas", async () => {
+    const createTestArtist = async (name: string) => {
+      const artist = await json<{ id: number }>(
+        await call("/admin/artists", adminCookie, { method: "POST", body: { name: `${PREFIX} ${name} ${crypto.randomUUID().slice(0, 8)}` } }),
+      );
+      created.artist.push(artist.id);
+      return artist.id;
+    };
+    const soloist = await createTestArtist("solista");
+    const partner = await createTestArtist("parceiro");
+    const createMusic = async (name: string, artistIds: number[]) => {
+      const music = await json<{ id: number }>(await postMusic(adminCookie, { ...musicData(), name: `${PREFIX} ${name}`, artistIds }, audioPart()));
+      created.musics.push(music.id);
+      return music.id;
+    };
+    const solo = await createMusic("solo", [soloist]);
+    const feat = await createMusic("feat", [soloist, partner]);
+
+    const preview = await call(`/admin/artists/${soloist}/removal`, adminCookie);
+    expect(preview.status).toBe(200);
+    expect(await json<{ albums: number; musics: number }>(preview)).toEqual({ albums: 0, musics: 1 });
+    expect((await call(`/admin/artists/${soloist}/removal`, userCookie)).status).toBe(403);
+
+    expect((await call(`/admin/artists/${soloist}`, adminCookie, { method: "DELETE" })).status).toBe(204);
+    expect((await call(`/admin/artists/${soloist}/removal`, adminCookie)).status).toBe(404);
+
+    const listedIds = (await json<{ id: number }[]>(await call(`/musics?q=${encodeURIComponent(PREFIX)}`, userCookie))).map((music) => music.id);
+    expect(listedIds).not.toContain(solo);
+    expect(listedIds).toContain(feat);
   });
 
   it("assinante não cadastra música nem álbum", async () => {
