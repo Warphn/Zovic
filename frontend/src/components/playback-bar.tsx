@@ -110,6 +110,13 @@ export function AppPlaybackBar() {
   )
 }
 
+// Where the pointer is along the scrubber, from 0 to 100, even when dragged past its ends
+function pointerPercent(event: React.PointerEvent<HTMLElement>): number {
+  const rect = event.currentTarget.getBoundingClientRect()
+  const ratio = (event.clientX - rect.left) / rect.width
+  return Math.min(Math.max(ratio, 0), 1) * 100
+}
+
 // Bottom audio controller: current track, play controls with a scrubber, the queue button
 // (opens or closes the player) and volume. Sticky at the end of the page, so it stays on screen
 // without covering the end of the content.
@@ -133,7 +140,12 @@ export function PlaybackBar({
   const isUnavailable = track ? unavailableTrackIds.has(track.id) : false
   // Until the file's metadata loads, the catalog's duration stands in
   const totalSec = duration ?? track?.durationSec ?? 0
-  const progressPercent = totalSec > 0 ? Math.min(100, (currentTime / totalSec) * 100) : 0
+  // While the scrubber is dragged, the bar, the cat and the time follow the pointer; the audio
+  // only jumps there on release, so it does not stutter through every point on the way
+  const [dragPercent, setDragPercent] = React.useState<number | null>(null)
+  const isDragging = dragPercent !== null
+  const progressPercent = dragPercent ?? (totalSec > 0 ? Math.min(100, (currentTime / totalSec) * 100) : 0)
+  const shownTime = isDragging ? (dragPercent / 100) * totalSec : currentTime
   const volumePercent = Math.round(volume * 100)
   const hasTrackActions = Boolean(track) && !isUnavailable && CATALOG_TRACK_ID.test(track?.id ?? "")
 
@@ -279,17 +291,29 @@ export function PlaybackBar({
 
         {/* Scrubber in the accent color */}
         <div className="w-full flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
-          <span>{formatDuration(Math.floor(currentTime))}</span>
+          <span>{formatDuration(Math.floor(shownTime))}</span>
           {/* The marks sit over the scrubber as their own buttons: a button cannot hold another */}
           <div className="relative flex-1 h-3 flex items-center">
-            {track && <ScrubberCat percent={progressPercent} isWalking={isPlaying && !isUnavailable} />}
+            {track && (
+              <ScrubberCat percent={progressPercent} isWalking={isPlaying && !isUnavailable} isDragging={isDragging} />
+            )}
             <button
               type="button"
-              onClick={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                const clickX = e.clientX - rect.left
-                seekTo((clickX / rect.width) * totalSec)
+              // A click is a drag that did not move: it seeks on release, like any other drag
+              onPointerDown={(e) => {
+                if (e.button !== 0) return
+                e.currentTarget.setPointerCapture(e.pointerId)
+                setDragPercent(pointerPercent(e))
               }}
+              onPointerMove={(e) => {
+                if (isDragging) setDragPercent(pointerPercent(e))
+              }}
+              onPointerUp={(e) => {
+                if (!isDragging) return
+                seekTo((pointerPercent(e) / 100) * totalSec)
+                setDragPercent(null)
+              }}
+              onPointerCancel={() => setDragPercent(null)}
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight") {
                   seekTo(currentTime + SEEK_STEP_SECONDS)
@@ -299,7 +323,8 @@ export function PlaybackBar({
               }}
               aria-label="Avançar ou retroceder na reprodução"
               disabled={!track || isUnavailable}
-              className="relative w-full h-3 flex items-center cursor-pointer group focus:outline-none"
+              // touch-none: on a phone, the finger drags the scrubber instead of scrolling the page
+              className="relative w-full h-3 flex items-center cursor-pointer touch-none group focus:outline-none"
             >
               <span className="w-full h-1.5 bg-border rounded-full overflow-hidden block">
                 <span
