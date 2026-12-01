@@ -401,3 +401,15 @@ Forma de trabalho: o Claude Opus estimou a mudança, escreveu os testes antes do
 | 2 | Implemente agora | Em [`postgres-search-query.ts`](../../api/adapters/db/postgres-search-query.ts), o álbum também casa pelo ano inteiro e a consulta `SEARCH_GENRES` devolve o grupo `genres`, com testes de integração; o `GenreHit` na [porta](../../api/domain/ports/search-query.ts); e, no front, o tipo de sugestão `genre` em [`suggestions.ts`](../../frontend/src/lib/search/suggestions.ts), o link para `/genero/<id>` e a seção "Gêneros" em `/busca` |
 
 O Victor escolheu buscar por gênero e por ano e deixar a busca por avaliação de fora. A IA escolheu casar o ano só quando o termo é o ano inteiro, para "201" não trazer todos os álbuns da década, e mostrar o gênero também nas sugestões da barra do cabeçalho, porque elas usam o mesmo código da página de busca.
+
+### 01/12/2026: o gato do Zovic como marcador da barra de reprodução
+
+Forma de trabalho: o ChatGPT gerou a folha de sprites do gato a partir do [`cat-player.png`](../../frontend/public/illustrations/cat-player.png). O Claude Opus escreveu o prompt da imagem, recortou e alinhou os quadros, aplicou a borda de adesivo e implementou o marcador. O Victor pediu a ideia, gerou a imagem e escolheu a animação de poucos quadros.
+
+| # | Prompt | Resultado |
+|---|---|---|
+| 1 | Se eu quiser criar uma animação do gatinho da marca para ficar andando em cima da barra de reprodução conforme o tempo da música passa (ser o marcador) seria difícil? Quais imagens preciso gerar para isso? *(e: pode ser uma animação de poucos quadros)* | O mapa da mudança e o prompt da imagem para o ChatGPT: 4 quadros de caminhada e 2 do gato sentado, piscando, todos na mesma linha de chão |
+| 2 | *(ChatGPT)* Folha de sprites com fundo transparente, em duas fileiras, todos os quadros do mesmo tamanho e com espaçamento igual. O personagem é o mesmo gato branco peludo e emburrado da imagem anexa […] | A folha com os 6 quadros, cada gato sobre uma linha de chão |
+| 3 | Pronto, a imagem está nos meus downloads, veja o que dá para fazer *(e: faça a implementação numa branch nova)* | O [`cat-scrubber.png`](../../frontend/public/illustrations/cat-scrubber.png), com os 6 quadros recortados, alinhados pela linha de chão e com a borda de adesivo; o componente [`scrubber-cat.tsx`](../../frontend/src/components/scrubber-cat.tsx) na [`playback-bar.tsx`](../../frontend/src/components/playback-bar.tsx); e as animações `scrubber-walk` e `scrubber-blink` no `globals.css` |
+
+O Victor escolheu o gato como marcador e a animação de poucos quadros, no estilo do gato do login. A IA escolheu juntar os 6 quadros numa imagem só, para a troca entre andar e sentar não esperar outro arquivo, deslizar o gato entre as atualizações do tempo do áudio, passá-lo por trás dos botões de controle e deixá-lo parado para quem pede movimento reduzido.

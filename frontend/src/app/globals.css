@@ -114,6 +114,10 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   /* The login cat: a few held poses, like a hand-drawn cartoon */
   --animate-wobble: wobble 1.2s steps(1, end) infinite;
+  /* The cat on the scrubber walks in four held steps (frames 1 to 4 of cat-scrubber.png)... */
+  --animate-scrubber-walk: scrubber-walk 1.12s steps(4, jump-none) infinite;
+  /* ...and, stopped, blinks every few seconds (frames 5 and 6) */
+  --animate-scrubber-blink: scrubber-blink 4s steps(1, end) infinite;
 
   @keyframes record {
     to {
@@ -140,6 +144,27 @@
     }
     66% {
       transform: rotate(-0.5deg) translateY(1px);
+    }
+  }
+
+  /* The sheet has six frames side by side: frame n sits at (n - 1) * 20% */
+  @keyframes scrubber-walk {
+    from {
+      background-position: 0% 0;
+    }
+    to {
+      background-position: 60% 0;
+    }
+  }
+
+  @keyframes scrubber-blink {
+    0%,
+    93% {
+      background-position: 80% 0;
+    }
+    94%,
+    100% {
+      background-position: 100% 0;
     }
   }
 
