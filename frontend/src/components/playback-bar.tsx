@@ -7,6 +7,7 @@ import { AddToPlaylistMenu } from "@/components/add-to-playlist-menu"
 import { getContrastTextColor, getPlaylistAccentStyle } from "@/components/color-picker"
 import { TrackCommentsButton } from "@/components/comments/track-comments-button"
 import { PauseIcon, PlayIcon, QueueIcon, SkipBackIcon, SkipForwardIcon, VolumeIcon } from "@/components/icons"
+import { ScrubberCat } from "@/components/scrubber-cat"
 import { TrackDislikeButton } from "@/components/track-dislike-button"
 import { TrackLikeButton } from "@/components/track-like-button"
 import type { CoverComment } from "@/lib/api/comments"
@@ -281,6 +282,7 @@ export function PlaybackBar({
           <span>{formatDuration(Math.floor(currentTime))}</span>
           {/* The marks sit over the scrubber as their own buttons: a button cannot hold another */}
           <div className="relative flex-1 h-3 flex items-center">
+            {track && <ScrubberCat percent={progressPercent} isWalking={isPlaying && !isUnavailable} />}
             <button
               type="button"
               onClick={(e) => {
