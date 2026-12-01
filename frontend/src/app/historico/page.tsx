@@ -6,6 +6,7 @@ import { AddToPlaylistMenu } from "@/components/add-to-playlist-menu"
 import { AddToQueueButton } from "@/components/add-to-queue-button"
 import Header from "@/components/header"
 import { PauseIcon, PlayIcon } from "@/components/icons"
+import { TrackActions } from "@/components/track-actions"
 import { TrackAlbumCover } from "@/components/track-album-cover"
 import { TrackTitle } from "@/components/track-title"
 import { apiErrorMessage } from "@/lib/api/client"
@@ -118,10 +119,12 @@ function HistoryList() {
                     onClick={() => playOrToggleTrack(track.id, [track, ...catalogTracks])}
                   />
                   {/* Beside the row, never inside it: the row is a button of its own */}
-                  <AddToQueueButton track={track} onResult={setQueued} />
-                  <TrackLikeButton trackId={track.id} />
-                  <TrackDislikeButton trackId={track.id} />
-                  <AddToPlaylistMenu musicId={item.musicId} title={item.name} onResult={setQueued} />
+                  <TrackActions title={item.name}>
+                    <AddToQueueButton track={track} onResult={setQueued} />
+                    <TrackLikeButton trackId={track.id} />
+                    <TrackDislikeButton trackId={track.id} />
+                    <AddToPlaylistMenu musicId={item.musicId} title={item.name} onResult={setQueued} />
+                  </TrackActions>
                 </>
               ) : (
                 <UnavailableRow item={item} />

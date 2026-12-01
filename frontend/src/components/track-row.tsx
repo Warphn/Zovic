@@ -2,6 +2,7 @@
 
 import type * as React from "react"
 import { PauseIcon, PlayIcon } from "@/components/icons"
+import { TrackActions } from "@/components/track-actions"
 import { TrackAlbumCover } from "@/components/track-album-cover"
 import { useListenedMusicIds } from "@/lib/api/history"
 import { playButtonLabel } from "@/lib/track-label"
@@ -56,7 +57,7 @@ export function TrackRow({
           {isPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
         </span>
       </button>
-      {actions}
+      <TrackActions title={title}>{actions}</TrackActions>
     </div>
   )
 }
