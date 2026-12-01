@@ -171,19 +171,19 @@ function seedFromArgs(args: string[]): Seed | undefined {
 }
 
 async function start(args: string[]) {
-  p.intro("Zovic · dev bros");
+  p.intro("Zovic · iniciar o ambiente de desenvolvimento");
 
   const fromArgs = args.find((a): a is Choice => a in PLANS || a === "banco");
 
   const choice = fromArgs ?? orExit(
     await p.select<Choice>({
-      message: "Cê vai fazer o que, Zé?",
+      message: "Como você quer rodar o Zovic?",
       showInstructions: false,
       options: [
-        { value: "frontend", label: "frontend", hint: "Docker: banco + migrations + API" },
-        { value: "backend", label: "backend", hint: "Docker: banco + migrations" },
-        { value: "full", label: "full", hint: "Docker: o sistema inteiro" },
-        { value: "banco", label: "banco de produção", hint: "consulta o banco do servidor pelo Cloudflare Access" },
+        { value: "frontend", label: "frontend: editar o frontend", hint: "o Docker sobe banco, migrations e API; você roda o frontend com bun dev" },
+        { value: "backend", label: "backend: editar a API", hint: "o Docker sobe banco e migrations; você roda a API com bun dev" },
+        { value: "full", label: "full: só usar o sistema", hint: "o Docker sobe tudo; o site abre em http://localhost:3000" },
+        { value: "banco", label: "banco: consultar o banco de produção", hint: "abre o acesso pelo Cloudflare Access, sem subir containers" },
       ],
     }),
   );
@@ -201,7 +201,7 @@ async function start(args: string[]) {
     ? args.includes("--first")
     : orExit(
         await p.confirm({
-          message: "É o seu primeiro acesso?",
+          message: "É a primeira vez que você roda o Zovic nesta máquina?",
           active: "Sim",
           inactive: "Não",
           initialValue: false,
@@ -212,7 +212,7 @@ async function start(args: string[]) {
     ? "none"
     : orExit(
         await p.select<Seed>({
-          message: "Quer popular o banco?",
+          message: "Quer inserir dados no banco (seed)?",
           showInstructions: false,
           initialValue: isFirst ? "local" : "none",
           options: [
