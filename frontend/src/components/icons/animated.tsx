@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   Check,
   CircleAlert,
+  EllipsisVertical,
   Flag,
   Headphones,
   Pencil,
@@ -152,6 +153,8 @@ export const ShieldIcon = withParentHover(AnimatedShieldCheck, "ShieldIcon")
 export const SkipBackIcon = staticLucide(SkipBack)
 export const SkipForwardIcon = staticLucide(SkipForward)
 export const PencilIcon = staticLucide(Pencil)
+// More actions, on screens too narrow to show them all
+export const MoreIcon = staticLucide(EllipsisVertical)
 // A playlist as a folder of tracks: adding to one, taking out of one
 export const FolderPlusIcon = withParentHover(AnimatedFolderPlus, "FolderPlusIcon")
 export const FolderMinusIcon = withParentHover(AnimatedFolderMinus, "FolderMinusIcon")
