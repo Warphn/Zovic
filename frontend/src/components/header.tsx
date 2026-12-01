@@ -111,7 +111,7 @@ function SessionControls({ onNavigate, className }: { onNavigate?: () => void; c
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="end" className="z-[60]">
-            <Menu.Popup className="min-w-52 rounded-xl border border-border bg-surface p-1.5 text-foreground shadow-popover outline-none origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0">
+            <Menu.Popup className="min-w-52 rounded-xl border border-border bg-surface p-1.5 text-foreground shadow-popover outline-none origin-[var(--transform-origin)] transition-[scale,opacity] duration-150 ease-out-strong data-[ending-style]:duration-100 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0">
               <div className="px-2.5 py-2">
                 <div className="truncate text-sm font-medium">{session.user.name}</div>
                 <div className="truncate text-xs text-muted-foreground">{session.user.email}</div>
