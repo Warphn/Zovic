@@ -2,7 +2,7 @@
 
 Plataforma de streaming de música, feita para a disciplina de Engenharia de Software da Poli-USP. API em Bun + Express + PostgreSQL e front em Next.js.
 
-Quem assina o plano Individual ou o Família ouve o catálogo, busca músicas, artistas, álbuns e playlists, monta playlists (também colaborativas), dá like e dislike, comenta trechos das músicas e recebe recomendações a partir do que ouviu e curtiu. O plano Família tem até 4 pessoas, e os menores de idade dele não veem o conteúdo explícito. O admin cadastra e remove o catálogo, cuida das contas e das denúncias e acompanha um dashboard de uso.
+Quem assina o plano Individual ou o Família ouve o catálogo, busca músicas, artistas, álbuns, playlists e gêneros, monta playlists (também colaborativas), dá like e dislike, comenta trechos das músicas e recebe recomendações a partir do que ouviu e curtiu. O plano Família tem até 4 pessoas, e os menores de idade dele não veem o conteúdo explícito. O admin cadastra e remove o catálogo, cuida das contas e das denúncias e acompanha um dashboard de uso.
 
 O repositório tem dois projetos, `api/` e `frontend/`. A raiz guarda o que é comum aos dois: o `docker-compose.yml`, o `.env` e os scripts `bun start` e `bun stop`. A arquitetura está no [modelo C4](docs/arquitetura/README.md), e o banco, no [modelo ER](docs/modelo-er.md).
 
@@ -76,7 +76,7 @@ Onde ver cada requisito da disciplina, com o banco do dump ou do seed LOCAL. A s
 | Recomendações pelo histórico | `felipe.costa@zovic.test` | **Recomendadas para você**, em `/inicio`: músicas que a conta ainda não ouviu, dos gêneros e artistas que ela ouviu e curtiu. |
 | Avaliações e comentários | `felipe.costa@zovic.test` | O coração e o dislike na barra de reprodução e nas listas. O botão de comentários abre os comentários da música, com o momento marcado. No `/player`, os mais curtidos de cada trecho aparecem como adesivos na capa. |
 | Listas de preferidos | `felipe.costa@zovic.test` | **Playlists** (`/playlist`): as playlists da conta e a **Músicas Curtidas**, que reúne as músicas com coração. |
-| Busca | `felipe.costa@zovic.test` | A barra do cabeçalho e `/busca`: procura no nome da música, do artista, do álbum e da playlist, sem diferenciar acentos. |
+| Busca por categoria e metadados | `felipe.costa@zovic.test` | A barra do cabeçalho e `/busca`: procura no nome da música, do artista, do álbum, da playlist e do gênero, sem diferenciar acentos. `eletronica` acha o gênero Eletrônica, que abre `/genero/<id>`, e `2018` acha os álbuns de 2018. |
 | Admin cadastra e remove conteúdo | `admin@zovic.test` | **Painel de admin → Conteúdo**: cria, edita e remove músicas, álbuns e artistas. Veja o [fluxo do admin](#contas-de-teste-e-fluxo-do-admin). |
 | O conteúdo removido continua no histórico | `felipe.costa@zovic.test` e `admin@zovic.test` | Toque uma música como o Felipe, remova-a como admin e volte ao `/historico` do Felipe: ela continua lá, como **Indisponível**, e some do catálogo. |
 | Dashboard | `admin@zovic.test` | **Painel de admin → Visão geral**: total de usuários e de reproduções, as 10 músicas mais tocadas e as reproduções por gênero. |
