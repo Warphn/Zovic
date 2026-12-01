@@ -7,6 +7,7 @@ const RESULTS: SearchResults = {
   artists: [{ id: 3, name: "Elis Regina", musicCount: 7, imageUrl: null }],
   albums: [{ id: 5, name: "Elis & Tom", year: 1974, artists: [{ id: 3, name: "Elis Regina" }], musicCount: 14, coverUrl: null }],
   playlists: [{ id: 42, name: "Água fresca", isPrivate: false, color: "#1DB954", musicCount: 10, coverUrl: null }],
+  genres: [{ id: 2, name: "MPB", color: "#E07A5F", musicCount: 21 }],
 };
 
 class FakeSearchQuery implements SearchQuery {
@@ -37,12 +38,12 @@ describe("SearchCatalog", () => {
     expect(query.calls).toEqual([{ term: "agua", viewerId: 7, limit: 4, includeExplicit: true }]);
   });
 
-  it("devolve os três grupos vazios para termo em branco, sem consultar", async () => {
+  it("devolve os grupos vazios para termo em branco, sem consultar", async () => {
     const { query, useCase } = setup();
 
     const output = await useCase.execute({ userId: 7, term: "   ", birthdate: ADULT, now: NOW });
 
-    expect(output).toEqual({ musics: [], artists: [], albums: [], playlists: [] });
+    expect(output).toEqual({ musics: [], artists: [], albums: [], playlists: [], genres: [] });
     expect(query.calls).toHaveLength(0);
   });
 

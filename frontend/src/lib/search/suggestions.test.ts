@@ -36,6 +36,7 @@ const RESULTS: SearchResults = {
     { id: 12, name: "Clube do Vinil", isPrivate: false, color: "#4f46e5", musicCount: 4, coverUrl: null },
     { id: 13, name: "Clube", isPrivate: true, color: null, musicCount: 1, coverUrl: "/api/playlists/13/cover?v=def" },
   ],
+  genres: [{ id: 4, name: "Choro de clube", color: "#efa300", musicCount: 5 }],
 }
 
 describe("search suggestions from the API", () => {
@@ -47,9 +48,9 @@ describe("search suggestions from the API", () => {
     expect(toSuggestions(RESULTS, "   ")).toEqual([])
   })
 
-  it("keeps the API order: text completions, then tracks, artists, albums and playlists", () => {
+  it("keeps the API order: text completions, then tracks, artists, albums, playlists and genres", () => {
     const kinds = toSuggestions(RESULTS, "clube").map((s) => s.kind)
-    expect(kinds).toEqual(["query", "query", "query", "track", "track", "artist", "album", "playlist", "playlist"])
+    expect(kinds).toEqual(["query", "query", "query", "track", "track", "artist", "album", "playlist", "playlist", "genre"])
   })
 
   it("completes only names that start with the query and are not the query itself", () => {
@@ -101,6 +102,18 @@ describe("album suggestions (HU-12)", () => {
       artist: "Lô Borges, Milton Nascimento",
       year: 1972,
       coverUrl: "/api/albums/21/cover?v=ghi",
+    })
+  })
+})
+
+describe("genre suggestions (HU-12)", () => {
+  it("maps the genre with its color and its music count", () => {
+    expect(toSuggestions(RESULTS, "choro")).toContainEqual({
+      kind: "genre",
+      id: 4,
+      name: "Choro de clube",
+      color: "#efa300",
+      trackCount: 5,
     })
   })
 })

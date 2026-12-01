@@ -123,6 +123,13 @@ export const SUGGESTION_RENDERERS: SuggestionRenderers = {
       subtitle={subtitleOf("Playlist", `${suggestion.trackCount} ${suggestion.trackCount === 1 ? "faixa" : "faixas"}`, showKind)}
     />
   ),
+  genre: ({ suggestion, query, showKind }) => (
+    <Row
+      media={<Cover label={getPlaylistInitials(suggestion.name)} color={suggestion.color} />}
+      title={<Highlight text={suggestion.name} query={query} />}
+      subtitle={subtitleOf("Gênero", `${suggestion.trackCount} ${suggestion.trackCount === 1 ? "música" : "músicas"}`, showKind)}
+    />
+  ),
 }
 
 export function SuggestionView({

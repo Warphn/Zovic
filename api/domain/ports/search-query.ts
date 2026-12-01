@@ -47,11 +47,21 @@ export interface PlaylistHit {
   coverUrl: string | null;
 }
 
+export interface GenreHit {
+  id: number;
+  name: string;
+  /** Cor do gênero, em "#RRGGBB". */
+  color: string;
+  /** Músicas ativas do gênero. */
+  musicCount: number;
+}
+
 export interface SearchResults {
   musics: MusicHit[];
   artists: ArtistHit[];
   albums: AlbumHit[];
   playlists: PlaylistHit[];
+  genres: GenreHit[];
 }
 
 export interface SearchParams {
@@ -68,7 +78,8 @@ export interface SearchParams {
 /**
  * Busca no catálogo inteiro, sem diferenciar maiúsculas nem acentos. Em cada grupo, primeiro os
  * nomes que começam com o termo, depois os que têm uma palavra começando com ele, depois os que
- * só o contêm; empates em ordem alfabética. Música também é encontrada pelo nome dos artistas.
+ * só o contêm; empates em ordem alfabética. Música também é encontrada pelo nome dos artistas, e
+ * álbum também pelo ano, quando o termo é o ano inteiro.
  * Playlists: as públicas de qualquer pessoa e as privadas de que `viewerId` é membro.
  * Nada apagado (soft delete) aparece.
  */

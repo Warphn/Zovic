@@ -1,0 +1,30 @@
+meta {
+  name: Buscar álbum pelo ano
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/search?q=2018
+  body: none
+  auth: none
+}
+
+params:query {
+  q: 2018
+}
+
+docs {
+  "2018" acha o álbum "Ondas de Concreto" do seed pelo ano (HU-12). Só o ano inteiro casa: "201" não acha.
+}
+
+tests {
+  test("responde 200 com o álbum de 2018 no grupo albums", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().albums.map((album) => album.name)).to.include("Ondas de Concreto");
+  });
+
+  test("todos os álbuns achados são de 2018", function () {
+    expect(res.getBody().albums.every((album) => album.year === 2018)).to.equal(true);
+  });
+}
