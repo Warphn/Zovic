@@ -17,6 +17,8 @@ export interface CommentItemOutput {
   timestamp: number | null;
   createdAt: string;
   isMine: boolean;
+  likeCount: number;
+  isLikedByMe: boolean;
 }
 
 export interface ListMusicCommentsUseCase {
@@ -40,7 +42,7 @@ export class ListMusicComments implements ListMusicCommentsUseCase {
       return [];
     }
 
-    const rawComments = await this.comments.listActiveByMusicId(input.musicId);
+    const rawComments = await this.comments.listActiveByMusicId(input.musicId, input.viewerId);
 
     return rawComments.map((item) => ({
       id: item.id,
@@ -51,6 +53,8 @@ export class ListMusicComments implements ListMusicCommentsUseCase {
       timestamp: item.timestamp,
       createdAt: item.createdAt.toISOString(),
       isMine: item.userId === input.viewerId,
+      likeCount: item.likeCount,
+      isLikedByMe: item.isLikedByViewer,
     }));
   }
 }

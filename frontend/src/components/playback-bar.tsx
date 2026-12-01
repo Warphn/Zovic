@@ -9,9 +9,11 @@ import { TrackCommentsButton } from "@/components/comments/track-comments-button
 import { PauseIcon, PlayIcon, QueueIcon, SkipBackIcon, SkipForwardIcon, VolumeIcon } from "@/components/icons"
 import { TrackDislikeButton } from "@/components/track-dislike-button"
 import { TrackLikeButton } from "@/components/track-like-button"
+import type { CoverComment } from "@/lib/api/comments"
 import { apiUrl } from "@/lib/api/client"
 import { playPlaylist, selectTrackAt, togglePlayback, usePlayback } from "@/lib/playback-store"
 import { seekTo, setVolume, toggleMute, useAudioPlayer } from "@/lib/audio-player"
+import { markPercent, useTrackCoverComments } from "@/lib/cover-comments"
 import { formatDuration } from "@/lib/format-duration"
 import { getPlaylistInitials, type Track, usePlaylistData } from "@/lib/playlist-store"
 import { useTrackAlbum } from "@/lib/track-cover"
@@ -50,6 +52,8 @@ interface PlaybackBarProps {
   onNext: () => void
   /** True on the player: the queue button then closes it */
   queueOpen: boolean
+  /** Comments on the cover (HU-38): each one marks its moment on the scrubber */
+  commentMarks?: CoverComment[]
   /** Runs before the queue button opens the player (e.g. to start what this page shows) */
   onOpenQueue?: () => void
   /** Where closing the player goes when the page it came from is unknown */
@@ -74,6 +78,7 @@ export function AppPlaybackBar() {
   const track = tracks[currentIndex]
   // Where the bar is hidden (landing, sign-in) the visitor may not read the catalog
   const album = useTrackAlbum(HIDDEN_ON.has(pathname) ? null : track?.id)
+  const coverComments = useTrackCoverComments(HIDDEN_ON.has(pathname) ? undefined : track?.id)
   if (HIDDEN_ON.has(pathname)) return null
 
   // Moves within the queue (wrapping); with nothing playing yet, starts the page's playlist there
@@ -95,6 +100,7 @@ export function AppPlaybackBar() {
       onPrevious={() => goTo(currentIndex - 1)}
       onNext={() => goTo(currentIndex + 1)}
       queueOpen={pathname === "/player"}
+      commentMarks={coverComments}
       onOpenQueue={() => {
         if (!playback) goTo(currentIndex)
       }}
@@ -116,6 +122,7 @@ export function PlaybackBar({
   onPrevious,
   onNext,
   queueOpen,
+  commentMarks = [],
   onOpenQueue,
   closeQueueHref,
 }: PlaybackBarProps) {
@@ -272,31 +279,49 @@ export function PlaybackBar({
         {/* Scrubber in the accent color */}
         <div className="w-full flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
           <span>{formatDuration(Math.floor(currentTime))}</span>
-          <button
-            type="button"
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect()
-              const clickX = e.clientX - rect.left
-              seekTo((clickX / rect.width) * totalSec)
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") {
-                seekTo(currentTime + SEEK_STEP_SECONDS)
-              } else if (e.key === "ArrowLeft") {
-                seekTo(currentTime - SEEK_STEP_SECONDS)
-              }
-            }}
-            aria-label="Avançar ou retroceder na reprodução"
-            disabled={!track || isUnavailable}
-            className="relative flex-1 h-3 flex items-center cursor-pointer group focus:outline-none"
-          >
-            <span className="w-full h-1.5 bg-border rounded-full overflow-hidden block">
-              <span
-                className="h-full rounded-full block"
-                style={{ width: `${progressPercent}%`, backgroundColor: color }}
-              />
-            </span>
-          </button>
+          {/* The marks sit over the scrubber as their own buttons: a button cannot hold another */}
+          <div className="relative flex-1 h-3 flex items-center">
+            <button
+              type="button"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect()
+                const clickX = e.clientX - rect.left
+                seekTo((clickX / rect.width) * totalSec)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight") {
+                  seekTo(currentTime + SEEK_STEP_SECONDS)
+                } else if (e.key === "ArrowLeft") {
+                  seekTo(currentTime - SEEK_STEP_SECONDS)
+                }
+              }}
+              aria-label="Avançar ou retroceder na reprodução"
+              disabled={!track || isUnavailable}
+              className="relative w-full h-3 flex items-center cursor-pointer group focus:outline-none"
+            >
+              <span className="w-full h-1.5 bg-border rounded-full overflow-hidden block">
+                <span
+                  className="h-full rounded-full block"
+                  style={{ width: `${progressPercent}%`, backgroundColor: color }}
+                />
+              </span>
+            </button>
+            {commentMarks.map((comment) => (
+              <button
+                key={comment.id}
+                type="button"
+                onClick={() => seekTo(comment.timestamp)}
+                disabled={!track || isUnavailable}
+                aria-label={`Ir para o comentário de ${comment.authorName} em ${formatDuration(comment.timestamp)}`}
+                title={`${formatDuration(comment.timestamp)} · ${comment.authorName}`}
+                style={{ left: `${markPercent(comment.timestamp, totalSec)}%` }}
+                // A wider target than the line itself, so the mark is easy to hit
+                className="absolute top-0 h-3 w-3 -translate-x-1/2 flex items-center justify-center cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <span className="h-3 w-0.5 rounded-full bg-foreground" />
+              </button>
+            ))}
+          </div>
           <span>{formatDuration(Math.round(totalSec))}</span>
         </div>
       </div>

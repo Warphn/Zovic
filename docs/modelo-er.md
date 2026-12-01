@@ -1,6 +1,6 @@
 # Modelo Entidade-Relacionamento
 
-O modelo de dados do Zovic. A fonte da verdade são as migrations em `db/migrations/`, e este documento acompanha a última delas (`V261116_090100__Aceita_musica_no_evento_de_ouvida.sql`).
+O modelo de dados do Zovic. A fonte da verdade são as migrations em `db/migrations/`, e este documento acompanha a última delas (`V261129_090000__Adiciona_curtida_de_comentario.sql`).
 
 ### Diagrama gerado do banco
 
@@ -58,6 +58,8 @@ erDiagram
     comments ||--o{ comment_reports : "recebe denúncias"
     user ||--o{ comment_reports : "denuncia"
     user |o--o{ comments : "remove"
+    comments ||--o{ comment_likes : "recebe curtidas"
+    user ||--o{ comment_likes : "curte"
 
     playlists ||--o{ music_playlist : "contém"
     musics ||--o{ music_playlist : "salva em"
@@ -204,6 +206,11 @@ erDiagram
         varchar reason
         timestamptz created_at
     }
+    comment_likes {
+        int comment_id PK,FK
+        int user_id PK,FK
+        timestamptz created_at
+    }
     playlists {
         serial id PK
         varchar name
@@ -302,6 +309,7 @@ As colunas estão no diagrama. As tabelas abaixo dizem o que cada uma guarda e a
 | `music_dislikes` | Os dislikes de cada conta (HU-20) | Um dislike por conta e música (chave primária nas duas colunas). O like é a música estar na Músicas Curtidas. A API garante um voto por conta: dar dislike tira o like, e dar like tira o dislike. A recomendação (HU-25) não sugere música com dislike da conta. Apagar a conta ou a música apaga os dislikes. |
 | `comments` | Os comentários | `timestamp` é o segundo da música a que o comentário se refere, opcional e `>= 0`. A remoção é lógica: `deleted_at` guarda a data, e `deleted_by` guarda quem removeu, o autor ou o admin que moderou (HU-23). `deleted_by` só é preenchido em comentário removido, e apagar a conta de quem removeu o deixa nulo. |
 | `comment_reports` | As denúncias de comentários, com o motivo | Cada usuário denuncia um comentário uma vez só (`UNIQUE (comment_id, user_id)`). `reason` tem até 280 caracteres. |
+| `comment_likes` | As curtidas de comentários (HU-37) | Cada usuário curte um comentário uma vez só (chave primária `(comment_id, user_id)`). Apagar o comentário ou a conta apaga as curtidas. |
 
 ### Playlists
 

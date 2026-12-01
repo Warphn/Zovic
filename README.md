@@ -209,6 +209,7 @@ Menor de idade só se cadastra por convite do plano familiar. Quem já tem assin
 5. Na barra, o nome da música e o do álbum abrem a página do álbum, e a capa abre o `/player`.
 6. **Espaço** toca ou pausa em qualquer tela, e **Enter** só no `/player`. Nenhuma das duas age enquanto você digita num campo.
 7. Uma música do seed, removida pelo admin, ou explícita para um menor (`heitor.costa@zovic.test`) aparece como **Indisponível**, e a fila passa para a próxima.
+8. Comente a música marcando momentos e curta comentários de outras contas. No `/player`, a capa mostra como adesivos os 3 comentários mais curtidos de cada trecho de 26 segundos, cada um no seu momento, e a barra marca esses momentos (clicar numa marca pula até ele). **Esconder comentários na capa**, no rodapé do `/player`, vale para as próximas músicas naquele navegador. Um menor não vê adesivos nem marcas.
 
 ## Documentação
 

@@ -2,6 +2,7 @@ import { BetterAuthUserAccounts } from "../adapters/auth/better-auth-user-accoun
 import { PostgresAdminQueries, PostgresCatalogQueries } from "../adapters/db/postgres-admin-queries.ts";
 import { PostgresAlbumRepository } from "../adapters/db/postgres-album-repository.ts";
 import { PostgresArtistRepository } from "../adapters/db/postgres-artist-repository.ts";
+import { PostgresCommentLikes } from "../adapters/db/postgres-comment-likes.ts";
 import { PostgresCommentRepository } from "../adapters/db/postgres-comment-repository.ts";
 import { PostgresGenreRepository } from "../adapters/db/postgres-genre-repository.ts";
 import { PostgresMusicRepository } from "../adapters/db/postgres-music-repository.ts";
@@ -27,6 +28,7 @@ import { GetMySubscription } from "../domain/use-cases/get-my-subscription.ts";
 import { SubscribePlan } from "../domain/use-cases/subscribe-plan.ts";
 import { makeAdminController, makeCatalogController } from "../adapters/http/admin-controller.ts";
 import { makeCommentController } from "../adapters/http/comment-controller.ts";
+import { makeCommentLikesController } from "../adapters/http/comment-likes-controller.ts";
 import { createApp } from "../adapters/http/create-app.ts";
 import { makeAuthenticate } from "../adapters/http/middlewares/authenticate.ts";
 import { makeRequireSubscription } from "../adapters/http/middlewares/require-subscription.ts";
@@ -39,12 +41,14 @@ import { makeRouter } from "../adapters/http/routes.ts";
 import { makeSearchController } from "../adapters/http/search-controller.ts";
 import { LocalFileStorage } from "../adapters/storage/local-file-storage.ts";
 import { AddMusicToPlaylist } from "../domain/use-cases/add-music-to-playlist.ts";
+import { LikeComment, UnlikeComment } from "../domain/use-cases/comment-likes.ts";
 import { CreateComment } from "../domain/use-cases/create-comment.ts";
 import { CreatePlaylist } from "../domain/use-cases/create-playlist.ts";
 import { DeleteComment } from "../domain/use-cases/delete-comment.ts";
 import { DeletePlaylist } from "../domain/use-cases/delete-playlist.ts";
 import { GetMusicAudio } from "../domain/use-cases/get-music-audio.ts";
 import { GetPlaylist } from "../domain/use-cases/get-playlist.ts";
+import { ListCoverComments } from "../domain/use-cases/list-cover-comments.ts";
 import { ListMusicComments } from "../domain/use-cases/list-music-comments.ts";
 import { DislikeMusic, ListMyDislikedMusics, RemoveDislike } from "../domain/use-cases/disliked-musics.ts";
 import { EnsureLikedSongs, LikeMusic, UnlikeMusic } from "../domain/use-cases/liked-songs.ts";
@@ -130,13 +134,24 @@ export function composeApp(
   const listComments = new ListMusicComments(commentRepository, userRepository);
   const deleteComment = new DeleteComment(commentRepository, userRepository);
   const reportComment = new ReportComment(commentRepository, userRepository);
-  const commentController = makeCommentController(createComment, listComments, deleteComment, reportComment);
+  const commentController = makeCommentController(
+    createComment,
+    listComments,
+    deleteComment,
+    reportComment,
+    new ListCoverComments(commentRepository, userRepository),
+  );
   const adminController = makeAdminController(
     new PostgresAdminQueries(db),
     manageUsers,
     manageCatalog,
     new RemoveCommentAsAdmin(commentRepository),
   );
+  const commentLikes = new PostgresCommentLikes(db);
+  const commentLikesController = makeCommentLikesController({
+    likeComment: new LikeComment(commentRepository, commentLikes, userRepository),
+    unlikeComment: new UnlikeComment(commentRepository, commentLikes, userRepository),
+  });
 
   const getMySubscription = new GetMySubscription(subscriptionRepository);
   const subscriptionController = makeSubscriptionController({
@@ -185,6 +200,7 @@ export function composeApp(
         dislikeMusic: new DislikeMusic(musicDislikes, unlikeMusic),
         removeDislike: new RemoveDislike(musicDislikes),
       }),
+      commentLikes: commentLikesController,
     },
     makeAuthenticate(auth),
     makeRequireSubscription(getMySubscription),

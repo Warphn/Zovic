@@ -772,6 +772,46 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/musics/{musicId}/comments/cover": {
+      get: {
+        tags: ["Comentários"],
+        summary: "Lista os comentários que viram adesivos na capa (HU-38)",
+        description:
+          "A música é dividida em trechos de 26 segundos. Em cada trecho, vêm os 3 comentários ativos mais curtidos com momento marcado nele (no empate, o mais recente), em ordem de momento. Comentário sem momento não entra. Menores de idade ou usuários sem data de nascimento recebem lista vazia.",
+        operationId: "listCoverComments",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "musicId",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            description: "ID da música",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Comentários da capa, do primeiro momento ao último",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "array",
+                  items: { $ref: "#/components/schemas/CoverComment" },
+                },
+              },
+            },
+          },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "404": {
+            description: "Usuário autenticado não encontrado",
+            content: {
+              "application/json": { schema: errorResponse("NOT_FOUND", "User not found") },
+            },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
     "/api/comments/{commentId}": {
       delete: {
         tags: ["Comentários"],
@@ -840,6 +880,73 @@ export const openApiDocument = {
           "403": { description: "Menores de idade não podem denunciar" },
           "404": { description: "Comentário ou usuário não encontrado" },
           "409": { description: "Auto-denúncia ou denúncia duplicada" },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+    },
+    "/api/comments/{commentId}/like": {
+      put: {
+        tags: ["Comentários"],
+        summary: "Curte um comentário (HU-37)",
+        description:
+          "Cada pessoa curte um comentário uma vez: curtir de novo responde 204 e não muda nada. O autor não curte o próprio comentário, e menores de idade não interagem com comentários.",
+        operationId: "likeComment",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "commentId",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            description: "ID do comentário",
+          },
+        ],
+        responses: {
+          "204": { description: "Comentário curtido" },
+          "400": { description: "ID do comentário inválido" },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": {
+            description: "Menor de idade",
+            content: {
+              "application/json": {
+                schema: errorResponse("FORBIDDEN", "Underage users cannot interact with comments"),
+              },
+            },
+          },
+          "404": {
+            description: "Comentário inexistente ou removido",
+            content: { "application/json": { schema: errorResponse("NOT_FOUND", "Comment not found") } },
+          },
+          "409": {
+            description: "O comentário é de quem pede",
+            content: {
+              "application/json": { schema: errorResponse("BUSINESS_RULE_ERROR", "You cannot like your own comment") },
+            },
+          },
+          "500": { $ref: "#/components/responses/InternalError" },
+        },
+      },
+      delete: {
+        tags: ["Comentários"],
+        summary: "Descurte um comentário (HU-37)",
+        description: "Desfaz a curtida. Responde 204 mesmo se a pessoa não tinha curtido.",
+        operationId: "unlikeComment",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "commentId",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            description: "ID do comentário",
+          },
+        ],
+        responses: {
+          "204": { description: "Curtida desfeita" },
+          "400": { description: "ID do comentário inválido" },
+          "401": { $ref: "#/components/responses/Unauthenticated" },
+          "403": { description: "Menor de idade" },
+          "404": { description: "Comentário inexistente ou removido" },
           "500": { $ref: "#/components/responses/InternalError" },
         },
       },
@@ -2709,7 +2816,18 @@ export const openApiDocument = {
       },
       CommentItem: {
         type: "object",
-        required: ["id", "musicId", "userId", "authorName", "comment", "timestamp", "createdAt", "isMine"],
+        required: [
+          "id",
+          "musicId",
+          "userId",
+          "authorName",
+          "comment",
+          "timestamp",
+          "createdAt",
+          "isMine",
+          "likeCount",
+          "isLikedByMe",
+        ],
         properties: {
           id: { type: "integer", example: 101 },
           musicId: { type: "integer", example: 1 },
@@ -2719,6 +2837,24 @@ export const openApiDocument = {
           timestamp: { type: ["integer", "null"], example: 45 },
           createdAt: { type: "string", format: "date-time" },
           isMine: { type: "boolean", example: false },
+          likeCount: { type: "integer", example: 3, description: "Quantas pessoas curtiram o comentário (HU-37)" },
+          isLikedByMe: { type: "boolean", example: true, description: "Se quem pediu a lista curtiu o comentário" },
+        },
+      },
+      CoverComment: {
+        type: "object",
+        required: ["id", "authorName", "comment", "timestamp", "leavesAt", "likeCount"],
+        properties: {
+          id: { type: "integer", example: 101 },
+          authorName: { type: "string", example: "Ana Andrade" },
+          comment: { type: "string", example: "Esse baixo entrando é a melhor parte" },
+          timestamp: { type: "integer", example: 40, description: "Segundo da música em que o adesivo aparece" },
+          leavesAt: {
+            type: "integer",
+            example: 52,
+            description: "Segundo em que o trecho de 26 segundos acaba e o adesivo sai da capa",
+          },
+          likeCount: { type: "integer", example: 3 },
         },
       },
       PlaylistMusicList: {

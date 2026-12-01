@@ -1,0 +1,17 @@
+meta {
+  name: Curtir o comentário do Bruno
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/comments/{{commentId}}/like
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

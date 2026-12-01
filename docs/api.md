@@ -160,6 +160,18 @@ curl -b cookies.txt -X POST http://localhost:3333/api/plans/me/invitations \
 - `%` e `_` contam como texto, não como curinga.
 - Ainda não há índice. O plano para quando o catálogo crescer está no comentário da migration `V261103_151718__Ativa_unaccent_para_busca.sql`.
 
+### Comentários
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /api/musics/:musicId/comments` | Os comentários ativos da música, do mais recente para o mais antigo, com o nome do autor, o momento (`timestamp`, em segundos, ou `null`), `isMine`, o número de curtidas (`likeCount`) e se quem pede curtiu (`isLikedByMe`). Menor de idade recebe a lista vazia. |
+| `GET /api/musics/:musicId/comments/cover` | Os comentários que viram adesivos na capa da tela Tocando (HU-38). A música é dividida em trechos de 26 segundos, e de cada trecho vêm os 3 mais curtidos com momento marcado (no empate, o mais recente), em ordem de momento, com `id`, `authorName`, `comment`, `timestamp`, `likeCount` e `leavesAt`, o segundo em que o trecho acaba e o adesivo sai da capa. Comentário sem momento não entra. Menor de idade recebe a lista vazia. |
+| `POST /api/musics/:musicId/comments` | Comenta a música com `{ comment, timestamp }`. O texto tem de 1 a 280 caracteres, e o momento é opcional e não passa da duração. Menor de idade recebe 403. |
+| `DELETE /api/comments/:commentId` | Apaga o próprio comentário (soft delete). Comentário de outra pessoa dá 403. |
+| `POST /api/comments/:commentId/reports` | Denuncia o comentário com `{ reason }`, de 1 a 280 caracteres. Denunciar o próprio ou denunciar de novo dá 409. Menor de idade recebe 403. |
+| `PUT /api/comments/:commentId/like` | Curte o comentário (HU-37). Curtir de novo responde 204 e não muda nada. Curtir o próprio dá 409, menor de idade recebe 403, e comentário inexistente ou removido dá 404. |
+| `DELETE /api/comments/:commentId/like` | Desfaz a curtida. Responde 204 mesmo se a pessoa não tinha curtido. |
+
 ### Catálogo
 
 | Rota | O que faz |

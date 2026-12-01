@@ -4,11 +4,19 @@ import * as React from "react"
 import Link from "next/link"
 import Header from "@/components/header"
 import { getPlaylistAccentStyle } from "@/components/color-picker"
-import { ArrowRightIcon, CloseIcon, PauseIcon, PlayIcon } from "@/components/icons"
+import { CoverCommentStickers } from "@/components/cover-comment-stickers"
+import { ArrowRightIcon, CloseIcon, CommentIcon, PauseIcon, PlayIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { useAlbums, useCatalogMusics } from "@/lib/api/catalog"
 import { apiUrl } from "@/lib/api/client"
+import type { CoverComment } from "@/lib/api/comments"
 import { useAudioPlayer } from "@/lib/audio-player"
+import {
+  setCoverCommentsEnabled,
+  useCoverCommentsEnabled,
+  useTrackCoverComments,
+  visibleCoverComments,
+} from "@/lib/cover-comments"
 import { removeFromQueueAt, selectTrackAt, togglePlayback, usePlayback } from "@/lib/playback-store"
 import { getPlaylistInitials, type Track, usePlaylistData } from "@/lib/playlist-store"
 import { coverUrlOfTrack } from "@/lib/track-cover"
@@ -42,7 +50,10 @@ export default function PlayerPage() {
   const tracks = playback?.queue ?? NO_TRACKS
   const currentIndex = playback?.currentIndex ?? 0
   const isPlaying = Boolean(playback?.isPlaying)
-  const { unavailableTrackIds } = useAudioPlayer()
+  const { unavailableTrackIds, currentTime, playedFrom } = useAudioPlayer()
+  const isCoverCommentsEnabled = useCoverCommentsEnabled()
+  const coverComments = useTrackCoverComments(tracks[currentIndex]?.id)
+  const stickers = visibleCoverComments(coverComments, currentTime, playedFrom)
   // One read of the cached catalog for every card; a queue of sample tracks needs none
   const hasCatalogTrack = tracks.some((track) => /^\d+$/.test(track.id))
   const { data: catalogMusics } = useCatalogMusics({ enabled: hasCatalogTrack })
@@ -218,6 +229,7 @@ export default function PlayerPage() {
                   distance={index - currentIndex}
                   isPlaying={isPlaying && index === currentIndex}
                   isUnavailable={unavailableTrackIds.has(track.id)}
+                  stickers={index === currentIndex ? stickers : undefined}
                   onClick={() => onCardClick(index)}
                   // Only what is still to come can leave the queue: the current track is the one playing
                   onRemove={index > currentIndex ? () => removeFromQueueAt(index) : undefined}
@@ -227,8 +239,8 @@ export default function PlayerPage() {
           </div>
         </div>
 
-        {/* Footer: keyboard and mouse hint */}
-        <div className="relative w-full max-w-6xl mx-auto px-6 md:px-8 pb-10">
+        {/* Footer: keyboard and mouse hint, and the switch for the comments on the cover */}
+        <div className="relative w-full max-w-6xl mx-auto px-6 md:px-8 pb-10 flex items-center justify-between gap-4">
           <p className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-2">
               <kbd className="rounded-sm border border-border bg-surface px-1.5 py-0.5 font-mono text-xs">Espaço</kbd>
@@ -239,6 +251,16 @@ export default function PlayerPage() {
               Navegar · role ou arraste
             </span>
           </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={isCoverCommentsEnabled}
+            onClick={() => setCoverCommentsEnabled(!isCoverCommentsEnabled)}
+            className="ml-auto text-muted-foreground"
+          >
+            <CommentIcon size={14} />
+            {isCoverCommentsEnabled ? "Esconder comentários na capa" : "Mostrar comentários na capa"}
+          </Button>
         </div>
       </main>
 
@@ -255,12 +277,14 @@ interface TrackCardProps {
   isPlaying: boolean
   /** Its audio failed: removed, without a file, or not allowed */
   isUnavailable: boolean
+  /** The comments stuck on the cover now; only the current card has them */
+  stickers?: CoverComment[]
   onClick: () => void
   /** Takes it out of the queue; only for the tracks still to come */
   onRemove?: () => void
 }
 
-function TrackCard({ track, coverUrl, distance, isPlaying, isUnavailable, onClick, onRemove }: TrackCardProps) {
+function TrackCard({ track, coverUrl, distance, isPlaying, isUnavailable, stickers, onClick, onRemove }: TrackCardProps) {
   const isCurrent = distance === 0
   const isPast = distance < 0
   const isPrevious = distance === -1
@@ -309,6 +333,8 @@ function TrackCard({ track, coverUrl, distance, isPlaying, isUnavailable, onClic
           // Printed frame, the same rule as on the sleeves of the playlist pages
           <div className="pointer-events-none absolute inset-3 rounded-sm border border-current opacity-25" />
         )}
+
+        {stickers && <CoverCommentStickers comments={stickers} />}
 
         {/* Card-wide button: a click anywhere plays or pauses this track */}
         <button

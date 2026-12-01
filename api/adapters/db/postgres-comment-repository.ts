@@ -79,7 +79,7 @@ export class PostgresCommentRepository implements CommentRepository {
     });
   }
 
-  async listActiveByMusicId(musicId: number): Promise<CommentWithAuthor[]> {
+  async listActiveByMusicId(musicId: number, viewerId: number): Promise<CommentWithAuthor[]> {
     const { rows } = await this.pool.query<{
       id: number;
       music_id: number;
@@ -90,14 +90,19 @@ export class PostgresCommentRepository implements CommentRepository {
       timestamp: number | null;
       created_at: string;
       deleted_at: string | null;
+      like_count: number;
+      is_liked_by_viewer: boolean;
     }>(
       `SELECT c.id, c.music_id, c.user_id, u.name AS author_name, u.birthdate AS author_birthdate,
-              c.comment, c."timestamp", c.created_at, c.deleted_at
+              c.comment, c."timestamp", c.created_at, c.deleted_at,
+              (SELECT count(*)::int FROM comment_likes cl WHERE cl.comment_id = c.id) AS like_count,
+              EXISTS (SELECT 1 FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.user_id = $2)
+                AS is_liked_by_viewer
        FROM comments c
        JOIN "user" u ON u.id = c.user_id
        WHERE c.music_id = $1 AND c.deleted_at IS NULL AND u.deleted_at IS NULL
        ORDER BY c.created_at DESC`,
-      [musicId],
+      [musicId, viewerId],
     );
 
     return rows.map((r) => ({
@@ -110,6 +115,8 @@ export class PostgresCommentRepository implements CommentRepository {
       timestamp: r.timestamp,
       createdAt: new Date(r.created_at),
       deletedAt: r.deleted_at ? new Date(r.deleted_at) : null,
+      likeCount: r.like_count,
+      isLikedByViewer: r.is_liked_by_viewer,
     }));
   }
 

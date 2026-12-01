@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { AlertIcon, CloseIcon, FlagIcon, PlayIcon, TrashIcon } from "@/components/icons"
+import { AlertIcon, CloseIcon, FlagIcon, HeartIcon, PlayIcon, TrashIcon } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useRemoveComment } from "@/lib/api/admin"
@@ -11,6 +11,7 @@ import {
   useDeleteComment,
   useMusicComments,
   useReportComment,
+  useToggleCommentLike,
   type MusicComment,
 } from "@/lib/api/comments"
 import { useSession } from "@/lib/auth/client"
@@ -188,6 +189,7 @@ export function TrackComments({
   const isPlatformAdmin = session?.user.role === "admin"
   // Remover pede um segundo clique, porque o comentário some para todos (HU-23)
   const [confirmingRemovalId, setConfirmingRemovalId] = React.useState<number | null>(null)
+  const toggleLike = useToggleCommentLike(musicId)
   const comments = commentsQuery.data ?? NO_COMMENTS
 
   const [commentText, setCommentText] = React.useState("")
@@ -240,6 +242,11 @@ export function TrackComments({
       onSuccess: () => setConfirmingRemovalId(null),
       onError: (error) => setErrorMsg(apiErrorMessage(error)),
     })
+  }
+
+  const handleToggleLike = (comment: MusicComment) => {
+    setErrorMsg(null)
+    toggleLike.mutate(comment, { onError: (error) => setErrorMsg(apiErrorMessage(error)) })
   }
 
   const handleOpenReport = (commentId: number) => {
@@ -421,9 +428,9 @@ export function TrackComments({
                   {item.comment}
                 </p>
 
-                {/* Tag de sincronização com tempo do áudio */}
-                {item.timestamp !== null && (
-                  <div className="pt-0.5">
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  {/* Tag de sincronização com tempo do áudio */}
+                  {item.timestamp !== null ? (
                     <button
                       type="button"
                       onClick={() => onSeek(item.timestamp!)}
@@ -433,8 +440,36 @@ export function TrackComments({
                       <PlayIcon size={10} />
                       <span>{formatTime(item.timestamp)}</span>
                     </button>
-                  </div>
-                )}
+                  ) : (
+                    <span />
+                  )}
+
+                  {/* Curtidas (HU-37): o autor só vê a contagem, porque não curte o próprio comentário */}
+                  {isMine ? (
+                    <span
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground"
+                      aria-label={`${item.likeCount} curtidas`}
+                    >
+                      <HeartIcon size={12} />
+                      {item.likeCount}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleLike(item)}
+                      disabled={toggleLike.isPending}
+                      aria-pressed={item.isLikedByMe}
+                      aria-label={`${item.isLikedByMe ? "Descurtir" : "Curtir"} o comentário de ${item.authorName}, ${item.likeCount} curtidas`}
+                      className={cn(
+                        "inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer",
+                        item.isLikedByMe ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <HeartIcon size={12} />
+                      {item.likeCount}
+                    </button>
+                  )}
+                </div>
               </div>
             )
           })

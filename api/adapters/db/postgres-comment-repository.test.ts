@@ -2,10 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Pool } from "pg";
 import { Comment } from "../../domain/entities/comment.ts";
 import { CommentReport } from "../../domain/entities/comment-report.ts";
+import { PostgresCommentLikes } from "./postgres-comment-likes.ts";
 import { PostgresCommentRepository } from "./postgres-comment-repository.ts";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const repository = new PostgresCommentRepository(pool);
+const commentLikes = new PostgresCommentLikes(pool);
 
 let testUserId: number;
 let otherUserId: number;
@@ -56,7 +58,7 @@ describe("PostgresCommentRepository", () => {
 
     await repository.save(comment);
 
-    const list = await repository.listActiveByMusicId(testMusicId);
+    const list = await repository.listActiveByMusicId(testMusicId, testUserId);
     const found = list.find((c) => c.id === id);
 
     expect(found).toBeDefined();
@@ -78,7 +80,7 @@ describe("PostgresCommentRepository", () => {
 
     await repository.save(comment);
 
-    const list = await repository.listActiveByMusicId(testMusicId);
+    const list = await repository.listActiveByMusicId(testMusicId, testUserId);
     const found = list.find((c) => c.id === id);
 
     expect(found).toBeDefined();
@@ -99,11 +101,24 @@ describe("PostgresCommentRepository", () => {
 
     await repository.softDelete(id, testUserId);
 
-    const list = await repository.listActiveByMusicId(testMusicId);
+    const list = await repository.listActiveByMusicId(testMusicId, testUserId);
     expect(list.some((c) => c.id === id)).toBe(false);
 
     const loaded = await repository.findById(id);
     expect(loaded?.isDeleted).toBe(true);
+  });
+
+  it("conta as curtidas de cada comentário e marca as de quem vê (HU-37)", async () => {
+    const id = await repository.nextId();
+    createdCommentIds.push(id);
+    await repository.save(Comment.create({ id, musicId: testMusicId, userId: testUserId, comment: "Curtido" }));
+    await commentLikes.like(id, otherUserId);
+
+    const asLiker = await repository.listActiveByMusicId(testMusicId, otherUserId);
+    const asAuthor = await repository.listActiveByMusicId(testMusicId, testUserId);
+
+    expect(asLiker.find((comment) => comment.id === id)).toMatchObject({ likeCount: 1, isLikedByViewer: true });
+    expect(asAuthor.find((comment) => comment.id === id)).toMatchObject({ likeCount: 1, isLikedByViewer: false });
   });
 
   it("registra denúncia e verifica duplicidade", async () => {

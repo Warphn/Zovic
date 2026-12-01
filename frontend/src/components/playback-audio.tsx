@@ -6,7 +6,7 @@ import { adminKeys } from "@/lib/api/admin"
 import { catalogApi } from "@/lib/api/catalog"
 import { apiUrl } from "@/lib/api/client"
 import { historyApi, historyKeys } from "@/lib/api/history"
-import { markUnavailable, registerAudioElement, reportProgress } from "@/lib/audio-player"
+import { markUnavailable, registerAudioElement, reportProgress, restartProgress } from "@/lib/audio-player"
 import { type ListenProgress, musicIdToMark, shouldReportListened, trackListen } from "@/lib/listen-tracker"
 import {
   advanceAfterEnd,
@@ -57,7 +57,7 @@ export function PlaybackAudio() {
     if (startedListenId.current !== listenId) {
       startedListenId.current = listenId
       if (element.currentTime > 0) element.currentTime = 0
-      reportProgress(0, null)
+      restartProgress()
     }
     if (!isPlaying || !src) {
       element.pause()

@@ -1,0 +1,20 @@
+meta {
+  name: Comentários da capa
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/musics/{{musicA}}/comments/cover
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 com o comentário marcado em 0:12", function () {
+    expect(res.getStatus()).to.equal(200);
+    const comment = res.getBody().find((item) => item.id === bru.getVar("commentId"));
+    expect(comment.timestamp).to.equal(12);
+    expect(comment.likeCount).to.be.a("number");
+  });
+}

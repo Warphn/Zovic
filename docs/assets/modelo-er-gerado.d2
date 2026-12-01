@@ -173,6 +173,12 @@ interacoes: "Interações" {
     reason: "varchar(280)"
     created_at: "timestamptz"
   }
+  comment_likes: {
+    shape: sql_table
+    comment_id: "integer" {constraint: [primary_key; foreign_key]}
+    user_id: "integer" {constraint: [primary_key; foreign_key]}
+    created_at: "timestamptz"
+  }
   rating: {
     shape: sql_table
     id: "integer" {constraint: [primary_key]}
@@ -237,6 +243,14 @@ catalogo.artist_music.artist_id <-> catalogo.artist.id: {
   target-arrowhead.shape: cf-one-required
 }
 catalogo.artist_music.music_id <-> catalogo.musics.id: {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+interacoes.comment_likes.comment_id <-> interacoes.comments.id: {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+interacoes.comment_likes.user_id <-> contas.user.id: {
   source-arrowhead.shape: cf-many
   target-arrowhead.shape: cf-one-required
 }

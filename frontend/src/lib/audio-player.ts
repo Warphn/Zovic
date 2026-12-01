@@ -11,6 +11,8 @@ export interface AudioSnapshot {
   currentTime: number
   /** Seconds; null until the file's metadata loads. */
   duration: number | null
+  /** Where this run of the track started: 0 for a new listen, or the target of the last seek. */
+  playedFrom: number
   /** 0 to 1. */
   volume: number
   isMuted: boolean
@@ -21,6 +23,7 @@ export interface AudioSnapshot {
 let snapshot: AudioSnapshot = {
   currentTime: 0,
   duration: null,
+  playedFrom: 0,
   volume: DEFAULT_VOLUME,
   isMuted: false,
   unavailableTrackIds: new Set(),
@@ -61,6 +64,11 @@ export function reportProgress(currentTime: number, duration: number | null) {
   publish({ currentTime, duration })
 }
 
+/** A new listen: back to the start, with the file's duration still unknown. */
+export function restartProgress() {
+  publish({ currentTime: 0, duration: null, playedFrom: 0 })
+}
+
 export function markUnavailable(trackId: string) {
   if (snapshot.unavailableTrackIds.has(trackId)) return
   publish({ unavailableTrackIds: new Set([...snapshot.unavailableTrackIds, trackId]) })
@@ -71,7 +79,7 @@ export function seekTo(seconds: number) {
   const end = snapshot.duration ?? Number.POSITIVE_INFINITY
   const currentTime = Math.min(Math.max(0, seconds), end)
   if (audioElement) audioElement.currentTime = currentTime
-  publish({ currentTime })
+  publish({ currentTime, playedFrom: currentTime })
 }
 
 /** Sets the volume (0 to 1); moving the volume turns the sound back on. */
