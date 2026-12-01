@@ -6,7 +6,15 @@ import { TrackComments } from "@/components/comments/track-comments"
 import { CloseIcon, PauseIcon, PlayIcon } from "@/components/icons"
 import { useSession } from "@/lib/auth/client"
 import type { UserProfile } from "@/lib/comments-store"
-import { currentTrackOf, playOrToggleTrack, useCatalogTracks, usePlayback } from "@/lib/playback-store"
+import { seekTo } from "@/lib/audio-player"
+import {
+  currentTrackOf,
+  getPlaybackSnapshot,
+  playOrToggleTrack,
+  setPlaying,
+  useCatalogTracks,
+  usePlayback,
+} from "@/lib/playback-store"
 import type { Track } from "@/lib/playlist-store"
 import { cn } from "@/lib/utils"
 
@@ -132,6 +140,19 @@ export function CommentsPanelProvider({ children }: { children: React.ReactNode 
     if (target.onPlay) target.onPlay()
     else playOrToggleTrack(target.track.id, [target.track, ...catalog])
   }
+  // A comment's time plays the track from that moment. A track that was not playing starts over
+  // at 0 once its audio takes the new listen, so the seek waits for that
+  const playFrom = (seconds: number) => {
+    if (!target) return
+    const isCurrentTrack = currentTrackOf(getPlaybackSnapshot())?.id === target.track.id
+    if (isCurrentTrack) {
+      seekTo(seconds)
+      setPlaying(true)
+      return
+    }
+    play()
+    setTimeout(() => seekTo(seconds), 0)
+  }
   const isTrackPlaying = openTrack !== null && currentTrackOf(playback)?.id === openTrack.id && Boolean(playback?.isPlaying)
 
   return (
@@ -218,7 +239,7 @@ export function CommentsPanelProvider({ children }: { children: React.ReactNode 
                 track={openTrack}
                 user={currentUser}
                 currentPlaybackSec={0}
-                onSeek={play}
+                onSeek={playFrom}
               />
             </div>
           </div>
